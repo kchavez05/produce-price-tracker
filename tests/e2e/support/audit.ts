@@ -27,11 +27,28 @@ export async function collectTargets(page: Page, exclude: string[] = []): Promis
       if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') continue;
       const style = getComputedStyle(el);
       if (style.visibility === 'hidden' || style.display === 'none') continue;
-      const rect = el.getBoundingClientRect();
+      let rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
-      // Skip off-screen skip links and visually hidden (sr-only) controls: a 1 px clipped box is not a touch target.
-      if (style.clip !== 'auto' && rect.width <= 1) continue;
-      if (style.position === 'absolute' && rect.width <= 1 && rect.height <= 1) continue;
+      // A control's label is part of its target: clicking it activates the control, so a 20 px checkbox in a 44 px row is a 44 px
+      // target. Only a visible label counts (a visually hidden one is not something a finger can hit).
+      const visibleRect = (node: Element): DOMRect | null => {
+        const s = getComputedStyle(node);
+        if (s.visibility === 'hidden' || s.display === 'none') return null;
+        const r = node.getBoundingClientRect();
+        // 1 px sr-only boxes measure 1.0000001 under device emulation, so "tiny" is anything up to 2 px.
+        return r.width > 2 && r.height > 2 ? r : null;
+      };
+      const labels = Array.from((el as HTMLInputElement).labels ?? []).map(visibleRect).filter((r): r is DOMRect => r !== null);
+      // Skip off-screen skip links and visually hidden (sr-only) controls: a 1 px clipped box is not a touch target. A hidden
+      // control with a visible label (a custom radio or checkbox) is measured by its label instead.
+      // The sr-only pattern (absolute, clipped) is hidden whatever size the engine gives a native control: Linux WebKit draws a 1 px
+      // checkbox at its minimum size, so the box alone cannot tell.
+      const clipped = style.position === 'absolute' && style.clip !== 'auto';
+      const hiddenControl = clipped || (style.clip !== 'auto' && rect.width <= 2) || (style.position === 'absolute' && rect.width <= 2 && rect.height <= 2);
+      if (hiddenControl && labels.length === 0) continue;
+      // A hidden control's own box is 1 px, so it never beats a label; including it keeps this a plain largest-box choice.
+      const boxes = [rect, ...labels];
+      rect = boxes.reduce((best, r) => (r.width * r.height > best.width * best.height ? r : best));
       let inlineInText = false;
       if (el.tagName === 'A' && style.display === 'inline') {
         const parent = el.parentElement;
