@@ -257,20 +257,21 @@ jobs:
             test-results/
           retention-days: 7
 
-  # v2.0 M5-1a audit harness, part 1 (advisory). The extra width bands (599, 600, 756, 810, 1023, 1024, 1080, the short 844x390
+  # v2.0 M5-1 audit harness (advisory). Part 1 (M5-1a): the extra width bands (599, 600, 756, 810, 1023, 1024, 1080, the short 844x390
   # and the 320 px reflow width) over every redesigned screen: horizontal scroll, clipped content, touch targets under 44 px and
-  # the text spacing override. Never blocks (continue-on-error); the findings are uploaded as audit-results and become issues
+  # the text spacing override. Part 2 (M5-1b): axe at every impact with WCAG 2.2 AA in both themes over the screens and sheets,
+  # reduced motion, forced colors (Chromium) and non-text contrast on /design. Never blocks (continue-on-error); the findings are uploaded as audit-results and become issues
   # sorted by the severity policy (M5 plan decision 18). Runs on the same triggers as Tier 3.
   browser-audit:
-    name: Browser Audit (M5-1a, advisory, shard ${{ matrix.shard }}/3)
+    name: Browser Audit (M5-1, advisory, shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
-    # Sharded like Tier 3: one process running all 99 tests hits the API rate limit (429), so a third runs per job.
+    # Sharded like Tier 3: one process running all the tests hits the API rate limit (429), so a quarter runs per job.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
@@ -297,7 +298,7 @@ jobs:
           E2E_DESIGN_GUIDE: '1'
 
       - name: Audit harness (advisory)
-        run: npm run test:e2e:audit -- --shard=${{ matrix.shard }}/3
+        run: npm run test:e2e:audit -- --shard=${{ matrix.shard }}/4
         env:
           E2E_SKIP_BUILD: '1'
 
