@@ -15,7 +15,8 @@
     <path d="M48 24C48 20 51 18 51 14" stroke="#A7F3D0" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M64 22C64 18 67 16 67 12" stroke="#A7F3D0" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M80 24C80 20 83 18 83 14" stroke="#A7F3D0" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- Price Tag Badge -->
-    <text x="64" y="90" text-anchor="middle" fill="#064E3B" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="26">$</text>
+    <!-- Price Tag Badge: the dollar sign as paths, not text, so the PNGs render the same on any machine (no font lookup) -->
+    <path d="M69.6 77.3C68.5 76.2 66.5 75.6 64 75.6C60.5 75.6 58.3 76.9 58.3 78.8C58.3 80.8 60.9 81.6 64 82C67.3 82.5 69.8 83.2 69.8 85.4C69.8 87.3 67.6 88.5 64 88.5C61.2 88.5 59.2 87.9 58 86.7" stroke="#064E3B" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 69.5V92.5" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"/>
   </g>
 </svg>

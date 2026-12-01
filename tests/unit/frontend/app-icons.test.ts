@@ -57,6 +57,18 @@ describe('app icons (M4-9 step 3)', () => {
     expect(source).not.toMatch(/stroke-opacity/);
   });
 
+  it('draws the dollar sign as paths, so the PNGs do not depend on the fonts of the machine that renders them (M4-10c)', () => {
+    const source = readFileSync(resolve(root, 'scripts/assets/app-icon.svg'), 'utf8');
+    expect(source).not.toMatch(/<text\b/);
+    expect(source).not.toMatch(/font-family/);
+  });
+
+  it('declares sharp, which the icon script imports, as a direct dev dependency (M4-10c)', () => {
+    const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { devDependencies: Record<string, string>; scripts: Record<string, string> };
+    expect(pkg.devDependencies.sharp).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(pkg.scripts['design:icons']).toBe('node --import tsx scripts/build-app-icons.ts');
+  });
+
   it('keeps the maskable artwork inside the 80% safe zone', () => {
     const script = readFileSync(resolve(root, 'scripts/build-app-icons.ts'), 'utf8');
     expect(script).toMatch(/MASKABLE_SCALE = 0\.8\b/);
