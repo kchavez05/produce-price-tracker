@@ -5,8 +5,9 @@
  *
  * Writes src/app/apple-icon.png (180 px, picked up by Next as the apple-touch-icon) and public/icons/icon-192.png,
  * icon-512.png and icon-maskable-512.png. The maskable one shrinks the artwork to the central 80% so a circular or
- * squircle mask cannot cut it. The PNGs are committed; rerun this only when the artwork changes. It uses sharp, which
- * Next already installs for image optimization. Output has no alpha channel, because iOS fills transparency with black.
+ * squircle mask cannot cut it. The PNGs are committed; rerun this only when the artwork changes. It uses sharp, a direct
+ * dev dependency (M4-10c; Next also uses it for image optimization). The source has no text, only paths, so the output does
+ * not depend on the machine's fonts. Output has no alpha channel, because iOS fills transparency with black.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
