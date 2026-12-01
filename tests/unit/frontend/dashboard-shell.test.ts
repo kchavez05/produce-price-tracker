@@ -257,6 +257,9 @@ describe('toast and drawers kept across tab switches (owner decision 1)', () => 
     const h = await start();
     await h.click(buttons(h).find((b) => /^Have it$/.test(b.textContent ?? ''))!);
     expect(text(h)).toContain('Choose the specific ingredient in Virtual Pantry');
+    // A reminder is a polite status in the info tone (M4-10b).
+    expect(findDismiss(h)!.parentElement!.getAttribute('role')).toBe('status');
+    expect(findDismiss(h)!.parentElement!.classList.contains('bg-chip')).toBe(true);
     await h.waitUntil(() => Boolean(h.container.querySelector('#virtual-pantry-title')));
     await h.click(dismissNotice(h));
     expect(text(h)).not.toContain('Choose the specific ingredient in Virtual Pantry');
@@ -280,8 +283,9 @@ describe('toast and drawers kept across tab switches (owner decision 1)', () => 
     await h.click(buttons(h).filter((b) => /^Have it$/.test(b.textContent ?? ''))[2]);
     await h.waitUntil(() => noticeText(h) !== null);
     expect(noticeText(h)).toContain('This ingredient is not ready for this account yet.');
-    // The notice is the Banner primitive (M4-10b), announced politely as a status.
-    expect(findDismiss(h)!.parentElement!.getAttribute('role')).toBe('status');
+    // A pantry failure is an error (M4-10b review): an alert in the danger tone, not a polite reminder.
+    expect(findDismiss(h)!.parentElement!.getAttribute('role')).toBe('alert');
+    expect(findDismiss(h)!.parentElement!.classList.contains('bg-danger-bg')).toBe(true);
     expect(text(h)).not.toContain('Choose the specific ingredient');
   });
 

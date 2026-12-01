@@ -33,7 +33,7 @@ const SCREEN_NAMES: Record<Exclude<AppModule, 'settings' | 'welcome'>, string> =
 export default function AppShell({ children }: { children?: ReactNode }) {
   const { pantryAccountId } = useAccountContext();
   const router = useAppRouter();
-  const { module, setLastTab, arbitrageToast, setArbitrageToast } = useShellContext();
+  const { module, setLastTab, arbitrageToast, arbitrageToastTone, setArbitrageToast } = useShellContext();
   const onSettings = module === 'settings';
   const onWelcome = module === 'welcome';
 
@@ -81,9 +81,10 @@ export default function AppShell({ children }: { children?: ReactNode }) {
           {!onSettings && <h1 className="sr-only">{SCREEN_NAMES[module as keyof typeof SCREEN_NAMES]}</h1>}
 
           {!onSettings && <div className="no-print">
-            {/* The shell's notice (pantry reminders and pantry errors): the Banner primitive since M4-10b, announced politely. */}
+            {/* The shell's notice (pantry reminders and pantry errors): the Banner primitive since M4-10b. A reminder is a polite
+                status; a pantry failure is an error, announced as an alert. */}
             {arbitrageToast && (
-              <Banner className="mt-2.5" onDismiss={() => setArbitrageToast(null)} dismissLabel="Dismiss notice">
+              <Banner tone={arbitrageToastTone} className="mt-2.5" onDismiss={() => setArbitrageToast(null)} dismissLabel="Dismiss notice">
                 {arbitrageToast}
               </Banner>
             )}
