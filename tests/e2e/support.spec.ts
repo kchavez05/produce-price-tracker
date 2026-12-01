@@ -1,4 +1,5 @@
 import { DashboardPage } from './pages/DashboardPage';
+import { collectTargetFindings } from './support/audit';
 import { expect, test } from './support/fixtures';
 import { FIXED_NOW, stubBarcodeLookup } from './support/stubs';
 
@@ -47,5 +48,49 @@ test.describe('support layer', () => {
     await a11y.noHorizontalScroll('synthetic-fit');
     await page.setContent('<main><div style="width:3000px">wide</div></main>');
     await expect(a11y.noHorizontalScroll('synthetic-wide')).rejects.toThrow(/horizontal-scroll/);
+  });
+
+  // The audit's 44 px target check (M5-1c): a control's visible label is part of its target.
+  test.describe('audit target check', () => {
+    const targets = async (page: import('@playwright/test').Page, html: string) => {
+      await page.setContent(`<!doctype html><html lang="en"><head><title>Synthetic</title></head><body><main>${html}</main></body></html>`);
+      return (await collectTargetFindings(page)).map((finding) => finding.target);
+    };
+    const box = 'display:flex;align-items:center;gap:8px;width:300px;height:44px';
+    const hidden = 'position:absolute;width:1px;height:1px;clip:rect(0 0 0 0);overflow:hidden';
+
+    test('a 20 px checkbox inside a 44 px label is not flagged, and the same checkbox alone is', async ({ page, problems }) => {
+      void problems;
+      expect(await targets(page, `<label style="${box}"><input type="checkbox" id="a" style="width:20px;height:20px;margin:0">Wrapped</label>`)).toEqual([]);
+      expect(await targets(page, '<input type="checkbox" id="b" style="width:20px;height:20px;margin:0">')).toEqual(['input#b']);
+    });
+
+    test('a label elsewhere in the page counts through its for attribute', async ({ page, problems }) => {
+      void problems;
+      expect(await targets(page, `<input type="checkbox" id="c" style="width:20px;height:20px;margin:0"><label for="c" style="${box}">Far label</label>`)).toEqual([]);
+    });
+
+    test('a visually hidden label does not make a small control a bigger target', async ({ page, problems }) => {
+      void problems;
+      expect(await targets(page, `<input type="checkbox" id="d" style="width:20px;height:20px;margin:0"><label for="d" style="${hidden}">Hidden</label>`)).toEqual(['input#d']);
+    });
+
+    test('a label that is not visible does not count, and a hidden control with only hidden labels is not measured', async ({ page, problems }) => {
+      void problems;
+      expect(await targets(page, `<input type="checkbox" id="g" style="width:20px;height:20px;margin:0"><label for="g" style="${box};visibility:hidden">Invisible</label>`)).toEqual(['input#g']);
+      expect(await targets(page, `<input type="checkbox" id="h" style="${hidden}"><label for="h" style="${hidden}">Hidden both</label>`)).toEqual([]);
+    });
+
+    test('a visually hidden control is measured by its visible label', async ({ page, problems }) => {
+      void problems;
+      expect(await targets(page, `<label style="${box}"><input type="radio" id="e" style="${hidden}">Big custom radio</label>`)).toEqual([]);
+      expect(await targets(page, `<label style="display:block;width:30px;height:30px"><input type="radio" id="f" style="${hidden}">x</label>`)).toEqual(['input#f']);
+    });
+
+    test('a button under 44 px is flagged and one at 44 px is not', async ({ page, problems }) => {
+      void problems;
+      expect(await targets(page, '<button style="width:30px;height:30px">s</button>')).toEqual(['button "s"']);
+      expect(await targets(page, '<button style="width:44px;height:44px">ok</button>')).toEqual([]);
+    });
   });
 });

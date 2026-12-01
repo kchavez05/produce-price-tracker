@@ -76,7 +76,8 @@ export const journeys: Journey[] = [
       if (await openView(ctx, 'Trip')) await ctx.visit('/shop', 'trip');
       if (await openView(ctx, 'Radar')) {
         await ctx.visit('/shop', 'radar');
-        const usda = page.getByText('USDA movers and data status').first().locator('..').getByRole('button', { name: 'Details' });
+        // The Radar renders this row twice (inline below 1024 px, in the pane from 1024 px); only one is visible at a time.
+        const usda = page.getByText('USDA movers and data status').filter({ visible: true }).first().locator('..').getByRole('button', { name: 'Details' });
         await visitSheet(ctx, '/shop', 'usda', usda);
       }
     },
