@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // Every browser job runs in the official Playwright image (no browser download, no 185-package apt install; #790): the
-// Tier 2 and Tier 3 jobs, the advisory visual job, and the Visual Baselines workflow that generates what the visual job
+// Tier 2 and Tier 3 jobs, the advisory audit and visual jobs, and the Visual Baselines workflow that generates what the visual job
 // compares against. The image bundles browsers for exactly one Playwright version, so its tag must follow the pinned
 // @playwright/test version.
 const root = process.cwd();
@@ -19,9 +19,9 @@ describe('Playwright image in CI', () => {
     expect(declared).toBe(installed);
   });
 
-  it('uses the image for the Tier 2, Tier 3 and visual jobs and for the baselines workflow, at the installed version', () => {
+  it('uses the image for the Tier 2, Tier 3, audit and visual jobs and for the baselines workflow, at the installed version', () => {
     const ciImages = imageVersions(workflow);
-    expect(ciImages).toHaveLength(3);
+    expect(ciImages).toHaveLength(4);
     expect(imageVersions(baselines)).toHaveLength(1);
     for (const version of [...ciImages, ...imageVersions(baselines)]) expect(version).toBe(installed);
   });
