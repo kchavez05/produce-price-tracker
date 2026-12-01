@@ -14,19 +14,13 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: colorTokens.surface.light,
     orientation: 'portrait-primary',
     categories: ['food', 'shopping', 'finance', 'lifestyle'],
+    // v2.0 M4-9 step 3: PNG icons rendered by scripts/build-app-icons.ts (iOS showed a generated letter tile with the SVG
+    // alone). The SVG stays for browsers that use it; it is not maskable, because it draws its own rounded tile.
     icons: [
-      {
-        src: '/icon.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
-        purpose: 'any',
-      },
-      {
-        src: '/icon.svg',
-        sizes: '512x512',
-        type: 'image/svg+xml',
-        purpose: 'maskable',
-      },
+      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
     ],
   };
 }
