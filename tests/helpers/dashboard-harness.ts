@@ -46,7 +46,15 @@ export interface DashboardHarness {
    * Open one of Settings' in-place panels the way a user does since the temporary page-top controls went (M4-3a): through the
    * header avatar to Settings, then the row ("Location", "My Stores" or "Weekly Digest").
    */
-  openSettingsPanel: (row: 'Location' | 'My Stores' | 'Weekly Digest' | 'Sync Status' | 'Delete Account & Data') => Promise<void>;
+  openSettingsPanel: (row: SettingsRow) => Promise<void>;
+  /** Close a Settings panel the way a user does: its sheet's close button, or, for a panel drawn in place, its row again. */
+  closeSettingsPanel: (row: SettingsRow) => Promise<void>;
+  /** The page's text plus the open sheet's (a sheet is a portal outside the container). */
+  pageText: () => string;
+  /** The My Stores panel's per-store toggles, in ALL_STORE_CHAINS order (cards drawn in place, or the sheet's checkboxes). */
+  storeToggles: () => HTMLElement[];
+  /** The Location panel's ZIP field, or null when the panel is closed. */
+  zipField: () => HTMLInputElement | null;
   /**
    * Set the store filter through the Shop's Filters sheet ("ALL" or a chain), from wherever the app is: it goes to the Shop
    * first if the Filters button is not on screen.
@@ -70,6 +78,8 @@ export interface DashboardHarness {
   html: () => string;
   teardown: () => Promise<void>;
 }
+
+export type SettingsRow = 'Location' | 'My Stores' | 'Weekly Digest' | 'Sync Status' | 'Delete Account & Data';
 
 export interface MountProps {
   initialData: DashboardPayload;
@@ -207,6 +217,20 @@ export async function createDashboardHarness(options: {
       if (!found) throw new Error(`Missing Settings row: ${row}`);
       await run(() => found.click());
     },
+    closeSettingsPanel: async (row) => {
+      const close = document.querySelector<HTMLButtonElement>('[role="dialog"] button[aria-label^="Close"]');
+      if (close) { await run(() => close.click()); return; }
+      await harness.openSettingsPanel(row);
+    },
+    pageText: () => `${container.textContent ?? ''}${[...document.querySelectorAll('[role="dialog"]')].map((dialog) => dialog.textContent).join('')}`,
+    storeToggles: () => {
+      const sheet = document.querySelector('[role="dialog"]');
+      return sheet
+        ? [...sheet.querySelectorAll<HTMLElement>('input[type="checkbox"]')]
+        : [...container.querySelectorAll<HTMLElement>('div.cursor-pointer')];
+    },
+    zipField: () => document.querySelector<HTMLInputElement>('[role="dialog"] input[maxlength="5"]')
+      ?? container.querySelector<HTMLInputElement>('input[maxlength="5"]'),
     setStoreFilter: async (value) => {
       const filters = () => [...container.querySelectorAll('button')].find((element) => element.textContent?.startsWith('Filters'));
       if (!filters()) await run(() => link('Shop').click());

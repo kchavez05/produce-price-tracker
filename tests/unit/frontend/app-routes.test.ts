@@ -182,8 +182,8 @@ describe('state survives moving between modules (the provider is in the layout)'
     await h.click(h.button('High-Protein')); // a refetch is started
     // A held ZIP refetch, started from Settings and still in flight while the user moves on.
     await h.openSettingsPanel('Location');
-    await h.type(h.container.querySelector<HTMLInputElement>('input[placeholder^="e.g. 80542"]')!, '80999');
-    await h.click([...h.container.querySelectorAll('button')].find((b) => b.textContent?.includes('Update Location'))!);
+    await h.type(h.zipField()!, '80999');
+    await h.click(h.button('Update Location'));
     await h.waitUntil(() => dashboardRequests(h).some((r) => r.url.includes('zip=80999')));
     await h.openShopView('Deals');
     expect(h.path()).toBe('/shop');

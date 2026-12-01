@@ -164,6 +164,9 @@ test.describe('navigation: nothing is lost when switching module mid-edit', () =
     await home.locationRow.click();
     await page.getByRole('button', { name: 'Denver, CO (80202)' }).click();
     await expect.poll(() => held.requests()).toBeGreaterThan(0);
+    // The Location sheet (M4-10a) is modal and stays open while the ZIP loads: close it before leaving.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Location' })).toBeHidden();
     await home.pantryButton.click();
     await home.pantryHeading.waitFor();
     expect(home.pathname).toBe('/pantry');

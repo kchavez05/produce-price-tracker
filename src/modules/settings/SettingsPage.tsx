@@ -6,23 +6,19 @@ import { Button, Card, Checkbox, List, ListRow, PageHeader, SegmentedControl, Se
 import { useTheme } from '@/hooks/useTheme';
 import { THEME_PREFERENCES, type ThemePreference } from '@/design/theme';
 import { DeleteAccountSheet, SyncStatusSheet, useExport } from '@/modules/settings/AccountSheets';
-import AlertsPanel from '@/modules/shell/AlertsPanel';
 import AppLink from '@/modules/shell/AppLink';
-import StoresPanel from '@/modules/shell/StoresPanel';
-import ZipPanel from '@/modules/shell/ZipPanel';
+import { DigestSheet, LocationSheet, StoresSheet } from '@/modules/settings/ShoppingSheets';
 import {
   useAccountContext, useDashboardContext, useLocationContext, usePreferencesContext, useShellContext, useShopContext,
 } from '@/modules/shell/app-context';
 import type { CookingVesselArchetype, DietaryConstraint, MacroGoal, SyncStatus } from '@/types/domain';
 
 // v2.0 M4-2a: Account and Settings (wireframes Settings and IpadSettings), a page at /settings and not a tab: a full screen on
-// compact widths and a centred panel on wider ones, with Back to the tab the user came from. Location, My stores, the weekly
-// digest preview open in place under their row (the same components the page-top drawers used, which the shell does not
-// render on this page), so nothing here has new state or new sync code: every control calls the context action the old control
-// called. v2.0 M4-6b: the account lives here (the old account panel is gone). Signed out, the card's Sign In opens the sign-in
+// compact widths and a centred panel on wider ones, with Back to the tab the user came from. Location, My Stores and the weekly
+// digest preview open sheets (M4-10a; they were the old page-top drawers drawn in place), so nothing here has new state or new
+// sync code: every control calls the context action the old control called. v2.0 M4-6b: the account lives here (the old account panel is gone). Signed out, the card's Sign In opens the sign-in
 // sheet (M4-6a). Signed in, the card shows who you are with Sign Out, and the Account section has Sync Status (a sheet with Sync
 // Now and what syncs), AI Features, the weekly digest, Export My Grocery Data, and Delete Account & Data (a two-step sheet).
-// The temporary ZIP and alerts controls on the other screens stay until the Shop redesign (M4 decision 19).
 
 const MACRO_OPTIONS: ReadonlyArray<{ value: MacroGoal; label: string }> = [
   { value: 'ANY', label: 'Any' },
@@ -68,13 +64,13 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export default function SettingsPage() {
   const { userSync, canUseAi, pantry } = useAccountContext();
   const { data } = useDashboardContext();
-  const { currentZip, showZipModal, setShowZipModal } = useLocationContext();
+  const { currentZip, setShowZipModal } = useLocationContext();
   const {
     activeStores, targetServings, handleServingsChange, macroGoal, handleMacroGoalChange, dietaryConstraints,
     handleToggleDietaryConstraint, applianceFilter, handleVesselChange,
   } = usePreferencesContext();
   const {
-    lastTab, showStoresModal, setShowStoresModal, showAlertsModal, handleToggleAlertsModal, setShowAccountModal, setAccountIntent,
+    lastTab, setShowStoresModal, handleToggleAlertsModal, setShowAccountModal, setAccountIntent,
     showAiSignIn, handleForceCloudSync,
   } = useShellContext();
   const { shopView } = useShopContext();
@@ -114,12 +110,12 @@ export default function SettingsPage() {
       <Section id="settings-shopping" title="Shopping">
         <Card padding="none" className="px-4">
           <List>
-            <ListRow title="Location" subtitle={`${data.cityLabel} ${currentZip}`} onClick={() => setShowZipModal(!showZipModal)} />
-            {showZipModal && <li><ZipPanel /></li>}
-            <ListRow title="My Stores" subtitle={`${activeStores.length} selected`} onClick={() => setShowStoresModal(!showStoresModal)} />
-            {showStoresModal && <li><StoresPanel /></li>}
+            <ListRow title="Location" subtitle={`${data.cityLabel} ${currentZip}`} onClick={() => setShowZipModal(true)} />
+            <ListRow title="My Stores" subtitle={`${activeStores.length} selected`} onClick={() => setShowStoresModal(true)} />
           </List>
         </Card>
+        <LocationSheet />
+        <StoresSheet />
       </Section>
 
       <Section id="settings-meal-prep" title="Meal Prep">
@@ -190,7 +186,6 @@ export default function SettingsPage() {
                   : <Button variant="secondary" onClick={showAiSignIn}>Sign In to Access</Button>}
             />
             <ListRow title="Weekly Digest" subtitle="Preview" onClick={handleToggleAlertsModal} />
-            {showAlertsModal && <li><AlertsPanel /></li>}
             {signedIn && (
               <ListRow
                 title="Export My Grocery Data"
@@ -202,6 +197,7 @@ export default function SettingsPage() {
             {signedIn && <ListRow title="Delete Account & Data" subtitle="Permanently removes your account and everything in it" onClick={() => setDeleteOpen(true)} />}
           </List>
         </Card>
+        <DigestSheet />
       </Section>
       {signedIn && (
         <>

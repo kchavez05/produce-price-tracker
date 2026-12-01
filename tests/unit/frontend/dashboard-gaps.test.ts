@@ -463,7 +463,7 @@ describe('initial preference and location state', () => {
     expect(zipButtonText(harness)).toContain('(80301)');
     expect(harness.state().activeStores).toEqual(['ALDI', 'WALMART']);
     await harness.openSettingsPanel('Location');
-    expect(harness.container.querySelector<HTMLInputElement>('input[maxlength="5"]')?.value).toBe('80301');
+    expect(harness.zipField()?.value).toBe('80301');
   });
 });
 
@@ -684,7 +684,7 @@ describe('preference and location actions (M3 A.5d)', () => {
   it('active stores: toggles a store, persists, pushes and refetches, and never drops below one store', async () => {
     await signedInPlan();
     await harness!.openSettingsPanel('My Stores');
-    const cards = () => [...harness!.container.querySelectorAll<HTMLElement>('div.cursor-pointer')];
+    const cards = () => harness!.storeToggles();
     const stored = () => JSON.parse(window.localStorage.getItem('pantrybot_active_stores')!) as string[];
     expect(cards()).toHaveLength(ALL_STORE_CHAINS.length);
     await harness!.click(cards()[ALL_STORE_CHAINS.indexOf('SAFEWAY')]);
@@ -715,11 +715,11 @@ describe('preference and location actions (M3 A.5d)', () => {
   it('ZIP submit: saves the ZIP, pushes it, refetches for it and closes the panel', async () => {
     await signedInPlan();
     await harness!.openSettingsPanel('Location');
-    const input = () => harness!.container.querySelector<HTMLInputElement>('input[maxlength="5"]')!;
+    const input = () => harness!.zipField()!;
     expect(window.localStorage.getItem('pantrybot_user_zip')).toBeNull();
     await harness!.type(input(), '80301');
     await harness!.click(harness!.button('Update Location'));
-    await harness!.waitUntil(() => harness!.container.querySelector('input[maxlength="5"]') === null);
+    await harness!.waitUntil(() => harness!.zipField() === null);
     expect(window.localStorage.getItem('pantrybot_user_zip')).toBe('80301');
     expect(prefsPushed(harness!).at(-1)).toMatchObject({ defaultZip: '80301' });
     expect(dashboardRequests(harness!).at(-1)!.searchParams.get('zip')).toBe('80301');
@@ -800,7 +800,7 @@ describe('store toggle side effects run once (#808)', () => {
     try {
       const requestsBefore = dashboardRequests(harness).length;
       const pushesBefore = pushesOf(harness);
-      const cards = [...harness.container.querySelectorAll<HTMLElement>('div.cursor-pointer')];
+      const cards = harness.storeToggles();
       await harness.click(cards[ALL_STORE_CHAINS.indexOf('SAFEWAY')]);
       if (sync) await harness.waitUntil(() => pushesOf(harness!) > pushesBefore);
       await harness.waitUntil(() => dashboardRequests(harness!).length > requestsBefore);
