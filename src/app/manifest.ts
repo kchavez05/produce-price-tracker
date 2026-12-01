@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { colorTokens } from '@/design/tokens';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -8,8 +9,9 @@ export default function manifest(): MetadataRoute.Manifest {
       'Compare weekly supermarket circulars, digital coupons, and USDA wholesale prices in your zip code to plan 3 low-cost weekend batch stews, braises, and casseroles.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0f172a',
-    theme_color: '#059669',
+    // v2.0 M4-9: the light token colors (a manifest has one value, not one per scheme). iOS draws its own launch screen.
+    background_color: colorTokens.bg.light,
+    theme_color: colorTokens.surface.light,
     orientation: 'portrait-primary',
     categories: ['food', 'shopping', 'finance', 'lifestyle'],
     icons: [

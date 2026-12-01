@@ -1,5 +1,4 @@
 {
-  "src/app/layout.tsx": 3,
   "src/modules/shell/AlertsPanel.tsx": 31,
   "src/modules/shell/AppShell.tsx": 5,
   "src/modules/shell/StoresPanel.tsx": 21,
