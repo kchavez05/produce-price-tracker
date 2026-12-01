@@ -14,7 +14,9 @@ const SUPPORT_SPEC = /support\.spec\.ts/;
 const AUDIT_SPEC = /audit\.spec\.ts/;
 // Part 2 (M5-1b): axe in both themes, reduced motion and forced colors, non-text contrast.
 const AUDIT_A11Y_SPEC = /audit-(axe|media|contrast)\.spec\.ts/;
-const EXTRA_PROJECT_IGNORE = [VISUAL_SPEC, SUPPORT_SPEC, AUDIT_SPEC, AUDIT_A11Y_SPEC];
+// The performance harness (M5-2, advisory): lab timing in Chromium, in its own project.
+const PERF_SPEC = /perf\.spec\.ts/;
+const EXTRA_PROJECT_IGNORE = [VISUAL_SPEC, SUPPORT_SPEC, AUDIT_SPEC, AUDIT_A11Y_SPEC, PERF_SPEC];
 // Audit widths (M5-1a). Chromium unless the width is an iPad width, where WebKit is the engine the owner's device runs.
 const auditChromium = (name: string, width: number, height = 900) => ({
   name, testMatch: AUDIT_SPEC,
@@ -59,8 +61,8 @@ export default defineConfig({
   },
   projects: [
     // Tier 2 smoke viewports (WebKit). Width classes, not device models (spec section 7).
-    { name: 'iphone-webkit', testIgnore: [VISUAL_SPEC, AUDIT_SPEC, AUDIT_A11Y_SPEC], use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
-    { name: 'ipad-webkit', testIgnore: [VISUAL_SPEC, AUDIT_SPEC, AUDIT_A11Y_SPEC], use: { ...devices['iPad (gen 7)'], viewport: { width: 820, height: 1180 } } },
+    { name: 'iphone-webkit', testIgnore: [VISUAL_SPEC, AUDIT_SPEC, AUDIT_A11Y_SPEC, PERF_SPEC], use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
+    { name: 'ipad-webkit', testIgnore: [VISUAL_SPEC, AUDIT_SPEC, AUDIT_A11Y_SPEC, PERF_SPEC], use: { ...devices['iPad (gen 7)'], viewport: { width: 820, height: 1180 } } },
 
     // Tier 3 viewport matrix: the remaining sizes from spec section 7, same journeys, WebKit.
     { name: 'iphone-pro-webkit', testIgnore: EXTRA_PROJECT_IGNORE, use: { ...devices['iPhone 14'], viewport: { width: 402, height: 874 } } },
@@ -94,6 +96,8 @@ export default defineConfig({
     // emulates forced colors and that runs the non-text contrast check). Widen only if the first findings differ between widths.
     auditA11y('audit-a11y-390', { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } }),
     auditA11y('audit-a11y-820', { ...devices['iPad (gen 7)'], viewport: { width: 820, height: 1180 } }),
+    // Performance harness (M5-2, advisory): lab timing and the Shop list, Chromium only (CDP throttling and Event Timing).
+    { name: 'perf-390-chromium', testMatch: PERF_SPEC, use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } },
     auditA11y('audit-a11y-390-chromium', { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }),
   ],
   webServer: process.env.E2E_BASE_URL
