@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { compareToBaseline, countRawPaletteClasses } from '@/design/palette-ratchet';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { countRawPaletteClasses, filesWithRawPalette } from '@/design/palette-ratchet';
 
 describe('countRawPaletteClasses', () => {
   it('counts raw palette utilities, including variants and opacity', () => {
@@ -14,20 +17,57 @@ describe('countRawPaletteClasses', () => {
   });
 });
 
-describe('compareToBaseline', () => {
-  it('flags growth and new files, and reports improvements', () => {
-    const result = compareToBaseline({ 'a.tsx': 5, 'b.tsx': 3, 'c.tsx': 2 }, { 'a.tsx': 6, 'b.tsx': 1, 'd.tsx': 1 });
-    expect(result.violations).toEqual([{ file: 'a.tsx', baseline: 5, current: 6 }, { file: 'd.tsx', baseline: 0, current: 1 }]);
-    expect(result.improvements).toEqual([{ file: 'b.tsx', baseline: 3, current: 1 }, { file: 'c.tsx', baseline: 2, current: 0 }]);
-  });
-  it('passes when counts are equal or lower', () => {
-    expect(compareToBaseline({ 'a.tsx': 2 }, { 'a.tsx': 2 }).violations).toEqual([]);
+describe('filesWithRawPalette', () => {
+  it('lists only the files that use raw palette classes, with their counts', () => {
+    expect(filesWithRawPalette({ 'a.tsx': 'bg-slate-50 text-emerald-600', 'b.tsx': 'bg-surface text-muted', 'c.css': 'border-red-500' }))
+      .toEqual({ 'a.tsx': 2, 'c.css': 1 });
   });
 });
 
-describe('committed baseline', () => {
-  it('has no entries for the design system itself', () => {
-    const baseline = JSON.parse(readFileSync(resolve(process.cwd(), 'src/design/palette-baseline.json'), 'utf8')) as Record<string, number>;
-    expect(Object.keys(baseline).filter((file) => file.startsWith('src/components/ui/') || file.startsWith('src/design/'))).toEqual([]);
+describe('the source tree (M4-10b)', () => {
+  function walk(dir: string, out: string[] = []): string[] {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path, out);
+      else if (/\.(tsx?|css)$/.test(name)) out.push(path);
+    }
+    return out;
+  }
+  it('has no raw palette classes and no baseline that could allow some', () => {
+    const src = resolve(process.cwd(), 'src');
+    const sources = Object.fromEntries(walk(src).map((file) => [relative(process.cwd(), file), readFileSync(file, 'utf8')]));
+    expect(filesWithRawPalette(sources)).toEqual({});
+    expect(existsSync(resolve(src, 'design/palette-baseline.json'))).toBe(false);
+  });
+});
+
+describe('npm run design:palette (M4-10b)', () => {
+  const repo = process.cwd();
+  // Runs the check script in a scratch folder whose src holds the given files.
+  function check(files: Record<string, string>, args: string[] = []) {
+    const dir = mkdtempSync(join(tmpdir(), 'palette-'));
+    try {
+      for (const [file, source] of Object.entries(files)) {
+        mkdirSync(join(dir, 'src', file, '..'), { recursive: true });
+        writeFileSync(join(dir, 'src', file), source);
+      }
+      return spawnSync(join(repo, 'node_modules/.bin/tsx'), [join(repo, 'scripts/check-palette-ratchet.ts'), ...args], { cwd: dir, encoding: 'utf8' });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  it('passes a tree with semantic tokens only', () => {
+    const run = check({ 'a.tsx': '<div className="bg-surface text-muted" />' });
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('no raw palette classes');
+  });
+  it('fails on a single raw palette class and names the file, ignoring tests', () => {
+    const run = check({ 'ok.tsx': '<div className="bg-surface" />', 'deep/bad.tsx': '<p className="text-emerald-600" />', 'x.test.ts': 'bg-slate-50' });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('src/deep/bad.tsx: 1');
+    expect(run.stderr).not.toContain('x.test.ts');
+  });
+  it('refuses to write a baseline', () => {
+    for (const flag of ['--update', '--init']) expect(check({ 'a.tsx': '' }, [flag]).status).toBe(1);
   });
 });

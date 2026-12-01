@@ -1,9 +1,9 @@
-import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { compareToBaseline, countRawPaletteClasses, type PaletteCounts } from '../src/design/palette-ratchet';
+import { filesWithRawPalette } from '../src/design/palette-ratchet';
 
+// v2.0 M4-10b: the palette ratchet reached zero, so there is no baseline any more: any raw Tailwind palette class in src fails.
 const root = process.cwd();
-const baselinePath = resolve(root, 'src/design/palette-baseline.json');
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -14,33 +14,19 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const current: PaletteCounts = {};
-for (const file of walk(resolve(root, 'src'))) {
-  const count = countRawPaletteClasses(readFileSync(file, 'utf8'));
-  if (count > 0) current[relative(root, file).split('\\').join('/')] = count;
+if (process.argv.includes('--update') || process.argv.includes('--init')) {
+  console.error('There is no palette baseline any more (M4-10b): the allowed count of raw palette classes is zero.');
+  process.exit(1);
 }
-const sorted = (counts: PaletteCounts) => Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
-const total = (counts: PaletteCounts) => Object.values(counts).reduce((sum, n) => sum + n, 0);
-const baseline: PaletteCounts = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : {};
-const result = compareToBaseline(baseline, current);
 
-if (process.argv.includes('--init')) {
-  writeFileSync(baselinePath, JSON.stringify(sorted(current), null, 2) + '\n');
-  console.log(`Wrote baseline: ${total(current)} raw palette classes in ${Object.keys(current).length} files.`);
-} else if (process.argv.includes('--update')) {
-  if (result.violations.length) {
-    console.error('Refusing to raise the baseline. Use semantic tokens instead:');
-    for (const v of result.violations) console.error(`  ${v.file}: ${v.baseline} -> ${v.current}`);
-    process.exit(1);
-  }
-  writeFileSync(baselinePath, JSON.stringify(sorted(current), null, 2) + '\n');
-  console.log(`Baseline lowered to ${total(current)} raw palette classes.`);
-} else {
-  if (result.violations.length) {
-    console.error('Raw palette classes grew. Use semantic token utilities (bg-surface, text-muted, border-border-strong) instead:');
-    for (const v of result.violations) console.error(`  ${v.file}: baseline ${v.baseline}, now ${v.current}`);
-    process.exit(1);
-  }
-  console.log(`Palette ratchet OK: ${total(current)} raw classes (baseline ${total(baseline)}).`);
-  if (result.improvements.length) console.log('Counts fell; lower the baseline with `npm run design:palette -- --update`.');
+const sources = Object.fromEntries(
+  walk(resolve(root, 'src')).map((file) => [relative(root, file).split('\\').join('/'), readFileSync(file, 'utf8')]),
+);
+const found = filesWithRawPalette(sources);
+const files = Object.keys(found).sort();
+if (files.length > 0) {
+  console.error('Raw palette classes found. Use semantic token utilities (bg-surface, text-muted, border-border-strong) instead:');
+  for (const file of files) console.error(`  ${file}: ${found[file]}`);
+  process.exit(1);
 }
+console.log('Palette check OK: no raw palette classes in src.');

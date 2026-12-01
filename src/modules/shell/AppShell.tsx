@@ -8,7 +8,7 @@ import { useAccountContext, useShellContext } from '@/modules/shell/app-context'
 import { useAppRouter } from '@/modules/shell/app-router';
 import { decideFirstRun, markSetupCompleted } from '@/modules/shell/first-run';
 import { LAST_MODULE_COOKIE, LAST_MODULE_MAX_AGE_SECONDS, MODULE_PATHS, isTabModule, type AppModule } from '@/modules/shell/navigation';
-import { DoorOpen } from 'lucide-react';
+import { Banner } from '@/components/ui';
 
 // v2.0 M3 Phase B.3c: the app's chrome around the current page. It lives in the route group's layout, so it persists across
 // module changes. It also remembers the module in the last-used-module cookie, which "/" reads to redirect (owner decision
@@ -81,20 +81,11 @@ export default function AppShell({ children }: { children?: ReactNode }) {
           {!onSettings && <h1 className="sr-only">{SCREEN_NAMES[module as keyof typeof SCREEN_NAMES]}</h1>}
 
           {!onSettings && <div className="no-print">
-            {/* Arbitrage Toast Banner */}
+            {/* The shell's notice (pantry reminders and pantry errors): the Banner primitive since M4-10b, announced politely. */}
             {arbitrageToast && (
-              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-sky-300 bg-sky-950 px-3.5 py-2 text-xs font-semibold text-sky-100 shadow-md">
-                <div className="flex items-center gap-2">
-                  <DoorOpen className="h-4 w-4 text-sky-400 shrink-0" />
-                  <span>{arbitrageToast}</span>
-                </div>
-                <button
-                  onClick={() => setArbitrageToast(null)}
-                  className="ml-3 text-sky-300 hover:text-white font-bold"
-                >
-                  ✕
-                </button>
-              </div>
+              <Banner className="mt-2.5" onDismiss={() => setArbitrageToast(null)} dismissLabel="Dismiss notice">
+                {arbitrageToast}
+              </Banner>
             )}
 
           </div>}
