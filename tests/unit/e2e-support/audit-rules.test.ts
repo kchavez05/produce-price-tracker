@@ -106,3 +106,143 @@ describe('summarizeReports', () => {
     expect(summarizeReports(reports)).toEqual({ 'target-size': 2, 'horizontal-scroll': 1 });
   });
 });
+
+// ---- M5-1b ----
+import {
+  axeAuditFindings, backdrop, composite, controlBoundaryFindings, focusIndicatorFindings, parseCssColor, parseTimeList, reducedMotionFindings, rgbContrast,
+  type ControlMeasure, type MotionMeasure,
+} from '../../e2e/support/audit-rules';
+
+describe('axeAuditFindings', () => {
+  it('reports every violation at any impact, with the first three selectors and the node count', () => {
+    const found = axeAuditFindings([
+      { id: 'color-contrast', impact: 'serious', nodes: [{ target: ['a.one'] }, { target: ['iframe', 'b.two'] }, { target: ['c'] }, { target: ['d'] }] },
+      { id: 'region', impact: 'moderate', nodes: [{ target: ['main'] }] },
+      { id: 'x', impact: null, nodes: [] },
+    ]);
+    expect(found).toEqual([
+      { rule: 'axe:color-contrast', target: 'a.one | iframe b.two | c', detail: 'serious, 4 node(s)' },
+      { rule: 'axe:region', target: 'main', detail: 'moderate, 1 node(s)' },
+      { rule: 'axe:x', target: '', detail: 'unknown, 0 node(s)' },
+    ]);
+  });
+});
+
+describe('parseTimeList', () => {
+  it('reads seconds and milliseconds, lists, and treats junk as 0', () => {
+    expect(parseTimeList('0.15s, 200ms')).toEqual([150, 200]);
+    expect(parseTimeList('0s')).toEqual([0]);
+    expect(parseTimeList('auto')).toEqual([0]);
+  });
+});
+
+const motion = (over: Partial<MotionMeasure> = {}): MotionMeasure => ({
+  target: 'div', transitionProperty: 'all', transitionDuration: '0s', animationName: 'none', animationDuration: '0s', animationIterationCount: '1', ...over,
+});
+
+describe('reducedMotionFindings', () => {
+  it('passes elements with no animation and zero-length transitions', () => {
+    expect(reducedMotionFindings([motion(), motion({ transitionDuration: '0ms' })])).toEqual([]);
+  });
+
+  it('flags an infinite animation, even a zero-length one is not a loop to ignore when it is named', () => {
+    const found = reducedMotionFindings([motion({ target: 'svg.spin', animationName: 'spin', animationDuration: '1s', animationIterationCount: 'infinite' })]);
+    expect(found.map((f) => [f.rule, f.target])).toEqual([['motion-infinite', 'svg.spin']]);
+  });
+
+  it('flags a finite animation with a duration, but not one with duration 0', () => {
+    expect(reducedMotionFindings([motion({ animationName: 'slide', animationDuration: '300ms' })]).map((f) => f.rule)).toEqual(['motion-animation']);
+    expect(reducedMotionFindings([motion({ animationName: 'slide', animationDuration: '0s' })])).toEqual([]);
+  });
+
+  it('flags a movement transition with a duration, and ignores colour and opacity transitions', () => {
+    expect(reducedMotionFindings([motion({ transitionProperty: 'transform', transitionDuration: '0.2s' })]).map((f) => f.rule)).toEqual(['motion-transition']);
+    expect(reducedMotionFindings([motion({ transitionProperty: 'all', transitionDuration: '150ms' })]).map((f) => f.rule)).toEqual(['motion-transition']);
+    expect(reducedMotionFindings([motion({ transitionProperty: 'color, background-color, opacity', transitionDuration: '0.2s' })])).toEqual([]);
+  });
+
+  it('pairs each transition property with its own duration', () => {
+    expect(reducedMotionFindings([motion({ transitionProperty: 'transform, color', transitionDuration: '0s, 0.3s' })])).toEqual([]);
+    expect(reducedMotionFindings([motion({ transitionProperty: 'color, transform', transitionDuration: '0.3s, 0.2s' })])).toHaveLength(1);
+    expect(reducedMotionFindings([motion({ transitionProperty: 'color, transform', transitionDuration: '0.3s, 0s' })])).toEqual([]);
+    // A shorter duration list repeats for the remaining properties (CSS), so the single 0.3s applies to transform too.
+    expect(reducedMotionFindings([motion({ transitionProperty: 'color, transform', transitionDuration: '0.3s' })])).toHaveLength(1);
+  });
+});
+
+describe('focusIndicatorFindings', () => {
+  it('passes a focused element with an outline or a border and flags one with neither', () => {
+    const found = focusIndicatorFindings([
+      { target: 'a.ok', outlineStyle: 'solid', outlineWidth: 2, borderWidth: 0 },
+      { target: 'b.border', outlineStyle: 'none', outlineWidth: 0, borderWidth: 1 },
+      { target: 'c.none', outlineStyle: 'none', outlineWidth: 0, borderWidth: 0 },
+      { target: 'd.zero', outlineStyle: 'solid', outlineWidth: 0, borderWidth: 0 },
+    ]);
+    expect(found.map((f) => f.target)).toEqual(['c.none', 'd.zero']);
+  });
+});
+
+describe('parseCssColor', () => {
+  it('reads rgb, rgba, slash alpha, color(srgb) and transparent; skips what it cannot read', () => {
+    expect(parseCssColor('rgb(10, 20, 30)')).toEqual({ r: 10, g: 20, b: 30, a: 1 });
+    expect(parseCssColor('rgba(10, 20, 30, 0.5)')).toEqual({ r: 10, g: 20, b: 30, a: 0.5 });
+    expect(parseCssColor('rgb(10 20 30 / 25%)')).toEqual({ r: 10, g: 20, b: 30, a: 0.25 });
+    expect(parseCssColor('color(srgb 1 0.5 0 / 0.5)')).toEqual({ r: 255, g: 127.5, b: 0, a: 0.5 });
+    expect(parseCssColor('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseCssColor('oklch(0.5 0.1 200)')).toBeNull();
+  });
+});
+
+describe('composite and contrast', () => {
+  it('composites alpha over the color behind', () => {
+    expect(composite({ r: 0, g: 0, b: 0, a: 0.5 }, { r: 255, g: 255, b: 255, a: 1 })).toEqual({ r: 127.5, g: 127.5, b: 127.5, a: 1 });
+  });
+
+  it('computes WCAG ratios, including a color with unequal channels', () => {
+    expect(rgbContrast({ r: 0, g: 0, b: 0, a: 1 }, { r: 255, g: 255, b: 255, a: 1 })).toBeCloseTo(21, 1);
+    expect(rgbContrast({ r: 255, g: 255, b: 255, a: 1 }, { r: 255, g: 255, b: 255, a: 1 })).toBeCloseTo(1, 5);
+    expect(rgbContrast({ r: 0, g: 0, b: 255, a: 1 }, { r: 255, g: 255, b: 255, a: 1 })).toBeCloseTo(8.59, 1);
+    expect(rgbContrast({ r: 255, g: 255, b: 255, a: 1 }, { r: 0, g: 0, b: 255, a: 1 })).toBeCloseTo(8.59, 1);
+    expect(rgbContrast({ r: 0, g: 255, b: 0, a: 1 }, { r: 255, g: 255, b: 255, a: 1 })).toBeCloseTo(1.37, 1);
+    expect(rgbContrast({ r: 255, g: 0, b: 0, a: 1 }, { r: 255, g: 255, b: 255, a: 1 })).toBeCloseTo(4, 1);
+  });
+
+  it('builds the backdrop from the ancestor chain over white, outermost first', () => {
+    expect(backdrop(['rgb(0, 0, 0)', 'rgba(255, 255, 255, 0.5)'])).toEqual({ r: 127.5, g: 127.5, b: 127.5, a: 1 });
+    expect(backdrop(['transparent'])).toEqual({ r: 255, g: 255, b: 255, a: 1 });
+    expect(backdrop(['oklch(0.5 0 0)'])).toBeNull();
+  });
+});
+
+const control = (over: Partial<ControlMeasure> = {}): ControlMeasure => ({
+  target: 'input', behind: ['rgb(255, 255, 255)'], fill: 'transparent', borderColor: 'rgb(0, 0, 0)', borderWidth: 1, hasText: false, ...over,
+});
+
+describe('controlBoundaryFindings', () => {
+  it('passes a border of at least 3:1 and flags a lighter one', () => {
+    expect(controlBoundaryFindings([control()])).toEqual([]);
+    const found = controlBoundaryFindings([control({ target: 'input.pale', borderColor: 'rgb(230, 230, 230)' })]);
+    expect(found).toEqual([{ rule: 'boundary-low-contrast', target: 'input.pale', detail: '1.25:1 border against its background, under 3:1' }]);
+  });
+
+  it('applies the 3:1 line exactly: a gray just under it is flagged, one just over passes', () => {
+    expect(controlBoundaryFindings([control({ borderColor: 'rgb(150, 150, 150)' })]).map((f) => f.rule)).toEqual(['boundary-low-contrast']);
+    expect(controlBoundaryFindings([control({ borderColor: 'rgb(140, 140, 140)' })])).toEqual([]);
+  });
+
+  it('judges the fill when there is no border, and reports a labelled control under its own rule', () => {
+    const found = controlBoundaryFindings([control({ target: 'button.chip', fill: 'rgb(229, 229, 234)', borderWidth: 0, hasText: true })]);
+    expect(found.map((f) => [f.rule, f.detail.split(' ')[1]])).toEqual([['boundary-low-contrast-labelled', 'fill']]);
+  });
+
+  it('does not judge a control with no border and no fill, and reports unreadable colors', () => {
+    expect(controlBoundaryFindings([control({ borderWidth: 0 })])).toEqual([]);
+    expect(controlBoundaryFindings([control({ fill: 'transparent', borderColor: 'transparent' })])).toEqual([]);
+    expect(controlBoundaryFindings([control({ borderColor: 'oklch(0.5 0.1 200)' })]).map((f) => f.rule)).toEqual(['boundary-unreadable']);
+  });
+
+  it('composites the control over its own backdrop chain', () => {
+    // Black border on a black backdrop is invisible; the same border on white passes.
+    expect(controlBoundaryFindings([control({ behind: ['rgb(0, 0, 0)'] })]).map((f) => f.rule)).toEqual(['boundary-low-contrast']);
+  });
+});

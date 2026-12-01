@@ -1,9 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page, TestInfo } from '@playwright/test';
+import { test, type Page, type TestInfo } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import {
-  clippedContentFindings, horizontalScrollFindings, parseViewportMeta, targetSizeFindings, viewportZoomFindings,
-  type AuditReport, type BoxMeasure, type Finding, type TargetMeasure,
+  axeAuditFindings, clippedContentFindings, horizontalScrollFindings, parseViewportMeta, targetSizeFindings, viewportZoomFindings,
+  type AuditReport, type BoxMeasure, type ControlMeasure, type Finding, type FocusMeasure, type MotionMeasure, type TargetMeasure,
 } from './audit-rules';
 
 // Browser side of the v2.0 M5-1a audit: measures the page and hands the numbers to the pure rules in audit-rules.ts.
@@ -87,10 +88,24 @@ export async function collectViewportFindings(page: Page): Promise<Finding[]> {
   return viewportZoomFindings(parseViewportMeta(content));
 }
 
-/** Apply the WCAG 1.4.12 spacing override, then let layout settle. */
-export async function applyTextSpacing(page: Page, css: string): Promise<void> {
-  await page.addStyleTag({ content: css });
-  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+const settle = (page: Page) => page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+
+/** Apply the WCAG 1.4.12 spacing override, then let layout settle. Returns a function that removes it again. */
+export async function applyTextSpacing(page: Page, css: string): Promise<() => Promise<void>> {
+  const style = await page.addStyleTag({ content: css });
+  await settle(page);
+  return async () => {
+    await style.evaluate((el) => (el as Element).remove());
+    await settle(page);
+  };
+}
+
+/** Record a state the audit could not reach (a click blocked by an element in the way, a missing link). Never fails the test. */
+export function recordUnreachable(route: string, state: string, target: string, error: unknown): void {
+  const text = String(error instanceof Error ? error.message : error).replace(/\u001b\[[0-9;]*m/g, '');
+  const lines = text.split('\n').map((line) => line.trim());
+  const reason = lines.find((line) => /intercepts pointer events|outside of the viewport|not visible|not stable/.test(line));
+  record(test.info(), route, state, 'unreachable', [{ rule: 'unreachable', target, detail: [lines[0], reason].filter(Boolean).join(' — ') }]);
 }
 
 /** Record one check: an annotation on the test and a JSON file under audit-results/. Never fails the test. */
@@ -101,4 +116,91 @@ export function record(testInfo: TestInfo, route: string, state: string, check: 
   mkdirSync(dir, { recursive: true });
   const file = `${route.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'root'}--${state}--${check}.json`;
   writeFileSync(join(dir, file), `${JSON.stringify(report, null, 2)}\n`);
+}
+
+// ---- M5-1b collectors ----
+
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/** axe at every impact with the WCAG 2.2 AA tag set; findings, never a failure. */
+export async function collectAxeAuditFindings(page: Page, exclude: string[] = []): Promise<Finding[]> {
+  // Same settled-title wait as the blocking axe checks (a client navigation briefly empties document.title).
+  await page.waitForFunction(() => document.title.trim() !== '');
+  const builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
+  for (const selector of exclude) builder.exclude(selector);
+  return axeAuditFindings((await builder.analyze()).violations);
+}
+
+/** Computed transition and animation properties of every element, for the reduced motion rule. */
+export async function collectMotion(page: Page, exclude: string[] = []): Promise<MotionMeasure[]> {
+  return page.evaluate((skip) => {
+    const out: Array<{ target: string; transitionProperty: string; transitionDuration: string; animationName: string; animationDuration: string; animationIterationCount: string }> = [];
+    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+      if (skip.some((sel) => el.closest(sel))) continue;
+      const s = getComputedStyle(el);
+      const animated = s.animationName !== 'none';
+      const moves = s.transitionDuration.split(',').some((d) => parseFloat(d) > 0);
+      if (!animated && !moves) continue;
+      const id = el.id ? `#${el.id}` : '';
+      const cls = typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '';
+      out.push({
+        target: `${el.tagName.toLowerCase()}${id}${cls}`, transitionProperty: s.transitionProperty, transitionDuration: s.transitionDuration,
+        animationName: s.animationName, animationDuration: s.animationDuration, animationIterationCount: s.animationIterationCount,
+      });
+    }
+    return out;
+  }, exclude);
+}
+
+/** Tab through the page (at most `limit` stops) and measure the focus indicator of each stop. */
+export async function collectFocusIndicators(page: Page, limit = 25): Promise<FocusMeasure[]> {
+  const out: FocusMeasure[] = [];
+  const seen = new Set<string>();
+  // A sheet moves focus inside itself and traps Tab; start from where it left focus. On a page, start from the top.
+  await page.evaluate(() => { if (!document.querySelector('[role="dialog"]')) (document.activeElement as HTMLElement | null)?.blur(); });
+  for (let i = 0; i < limit; i++) {
+    await page.keyboard.press('Tab');
+    const stop = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const s = getComputedStyle(el);
+      const id = el.id ? `#${el.id}` : '';
+      const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      return {
+        target: `${el.tagName.toLowerCase()}${id}${name ? ` "${name}"` : ''}`,
+        outlineStyle: s.outlineStyle, outlineWidth: parseFloat(s.outlineWidth) || 0,
+        borderWidth: Math.max(parseFloat(s.borderTopWidth) || 0, parseFloat(s.borderRightWidth) || 0, parseFloat(s.borderBottomWidth) || 0, parseFloat(s.borderLeftWidth) || 0),
+      };
+    });
+    if (!stop) continue;
+    if (seen.has(stop.target)) break; // the tab order has wrapped around
+    seen.add(stop.target);
+    out.push(stop);
+  }
+  return out;
+}
+
+/** Interactive controls with the colors the boundary rule needs. */
+export async function collectControls(page: Page, exclude: string[] = []): Promise<ControlMeasure[]> {
+  return page.evaluate((skip) => {
+    const selector = 'button, input:not([type=hidden]), select, textarea, [role=switch], [role=checkbox], [role=radio], [role=tab]';
+    const out: Array<{ target: string; behind: string[]; fill: string; borderColor: string; borderWidth: number; hasText: boolean }> = [];
+    for (const el of Array.from(document.querySelectorAll(selector))) {
+      if (skip.some((s) => el.closest(s))) continue;
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      if (style.display === 'none' || style.visibility === 'hidden' || rect.width === 0 || rect.height === 0) continue;
+      if (rect.width <= 1 && rect.height <= 1) continue;
+      const behind: string[] = [];
+      for (let node = el.parentElement; node; node = node.parentElement) behind.unshift(getComputedStyle(node).backgroundColor);
+      const id = el.id ? `#${el.id}` : '';
+      const name = (el.getAttribute('aria-label') ?? (el as HTMLInputElement).value ?? el.textContent ?? '').toString().trim().replace(/\s+/g, ' ').slice(0, 40);
+      const hasText = (el.textContent ?? '').trim().length > 0;
+      out.push({
+        target: `${el.tagName.toLowerCase()}${id}${name ? ` "${name}"` : ''}`, behind, fill: style.backgroundColor,
+        borderColor: style.borderTopColor, borderWidth: parseFloat(style.borderTopWidth) || 0, hasText,
+      });
+    }
+    return out;
+  }, exclude);
 }
