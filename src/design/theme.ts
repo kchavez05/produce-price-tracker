@@ -4,11 +4,20 @@ export const THEME_STORAGE_KEY = 'pantrybot-theme';
 export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const;
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
-/** Browser chrome color per resolved theme (the page background token). */
+/**
+ * Browser chrome color per resolved theme: the surface token, which is the color of the app and document headers that sit
+ * under the status bar (M4-9).
+ */
 export const themeColors: Record<ThemeName, string> = {
-  light: colorTokens.bg.light,
-  dark: colorTokens.bg.dark,
+  light: colorTokens.surface.light,
+  dark: colorTokens.surface.dark,
 };
+
+/** One theme-color per system scheme for the root viewport; useTheme points them all at an in-app choice. */
+export const themeColorTags = [
+  { media: '(prefers-color-scheme: light)', color: themeColors.light },
+  { media: '(prefers-color-scheme: dark)', color: themeColors.dark },
+];
 
 export function parseThemePreference(value: unknown): ThemePreference {
   return value === 'light' || value === 'dark' ? value : 'system';

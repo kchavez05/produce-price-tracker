@@ -6,17 +6,18 @@
 @custom-variant medium (@media (min-width: 600px) and (min-height: 501px));
 @custom-variant wide (@media (min-width: 1024px) and (min-height: 501px));
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+/* v2.0 M4-9: the page itself follows the theme tokens, so the strip under the status bar, overscroll and the area behind
+   the translucent status bar of the home-screen app are light in light and dark in dark (they were always the old light slate). */
+html {
+  background-color: var(--ds-bg);
 }
 
 body {
   /* Left and right insets (landscape iPad and iPhone notch), with viewport-fit=cover in the root layout. */
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--ds-bg);
+  color: var(--ds-ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

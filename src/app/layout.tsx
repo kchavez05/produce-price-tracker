@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
-import { themeInitScript } from '@/design/theme';
+import { themeColorTags, themeInitScript } from '@/design/theme';
+import ThemeWatcher from '@/design/ThemeWatcher';
 import './globals.css';
 
 export const viewport: Viewport = {
-  themeColor: '#059669',
+  // v2.0 M4-9: the header surface color per system scheme (was emerald); ThemeWatcher follows the in-app Appearance.
+  themeColor: themeColorTags,
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -38,9 +40,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 selection:bg-emerald-600 selection:text-white">
+      <body className="flex min-h-screen flex-col selection:bg-accent selection:text-on-accent">
         {/* The site footer moved off the app screens (M4-1b); the static pages render it themselves. */}
         <div className="flex-1">{children}</div>
+        <ThemeWatcher />
         <Analytics />
       </body>
     </html>

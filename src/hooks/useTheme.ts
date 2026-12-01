@@ -20,10 +20,9 @@ function readStored(): ThemePreference {
 function apply(theme: ThemeName) {
   const root = document.documentElement;
   root.setAttribute('data-theme', theme);
-  // Browser chrome color only follows the theme once screens adopt the tokens (data-ds, M4).
-  if (root.hasAttribute('data-ds')) {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
-  }
+  // Every screen is on the tokens (M4-9): point each per-scheme theme-color tag at the resolved theme, so an in-app
+  // Light or Dark choice also wins over the system scheme in the browser chrome.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', themeColors[theme]));
 }
 
 /**
