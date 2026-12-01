@@ -10,7 +10,17 @@ const VISUAL_SPEC = /visual\.spec\.ts/;
 // The helper self-tests check our fixtures, stubs and axe helper, not browser differences, so the six
 // extra Tier 3 projects skip them; the two Tier 2 projects keep them (decided 2026-11-17, Tier 3 sharding).
 const SUPPORT_SPEC = /support\.spec\.ts/;
-const EXTRA_PROJECT_IGNORE = [VISUAL_SPEC, SUPPORT_SPEC];
+// The audit harness (M5-1a, advisory) has projects of its own; every other project leaves its spec out.
+const AUDIT_SPEC = /audit\.spec\.ts/;
+const EXTRA_PROJECT_IGNORE = [VISUAL_SPEC, SUPPORT_SPEC, AUDIT_SPEC];
+// Audit widths (M5-1a). Chromium unless the width is an iPad width, where WebKit is the engine the owner's device runs.
+const auditChromium = (name: string, width: number, height = 900) => ({
+  name, testMatch: AUDIT_SPEC,
+  use: { ...devices['Desktop Chrome'], viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+});
+const auditWebkit = (name: string, width: number, height = 1180) => ({
+  name, testMatch: AUDIT_SPEC, use: { ...devices['iPad (gen 7)'], viewport: { width, height } },
+});
 
 // Visual runs pin the server's clock (libfaketime) so date-driven output is identical whenever CI
 // runs: the six-week price history panel disappears as the data ages out, the planning cycle and the
@@ -46,8 +56,8 @@ export default defineConfig({
   },
   projects: [
     // Tier 2 smoke viewports (WebKit). Width classes, not device models (spec section 7).
-    { name: 'iphone-webkit', testIgnore: VISUAL_SPEC, use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
-    { name: 'ipad-webkit', testIgnore: VISUAL_SPEC, use: { ...devices['iPad (gen 7)'], viewport: { width: 820, height: 1180 } } },
+    { name: 'iphone-webkit', testIgnore: [VISUAL_SPEC, AUDIT_SPEC], use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
+    { name: 'ipad-webkit', testIgnore: [VISUAL_SPEC, AUDIT_SPEC], use: { ...devices['iPad (gen 7)'], viewport: { width: 820, height: 1180 } } },
 
     // Tier 3 viewport matrix: the remaining sizes from spec section 7, same journeys, WebKit.
     { name: 'iphone-pro-webkit', testIgnore: EXTRA_PROJECT_IGNORE, use: { ...devices['iPhone 14'], viewport: { width: 402, height: 874 } } },
@@ -64,6 +74,18 @@ export default defineConfig({
     // Visual snapshots (spec section 6): same viewports, only visual.spec.ts, run on their own.
     { name: 'visual-iphone', testMatch: VISUAL_SPEC, use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
     { name: 'visual-ipad', testMatch: VISUAL_SPEC, use: { ...devices['iPad (gen 7)'], viewport: { width: 820, height: 1180 } } },
+
+    // Audit harness, part 1 (M5-1a, advisory, run on its own with npm run test:e2e:audit): the extra width bands, the short
+    // height and the 320 px reflow width. Nothing here is part of Tier 2 or Tier 3.
+    auditChromium('audit-320', 320, 256),
+    auditChromium('audit-599', 599),
+    auditChromium('audit-600', 600),
+    auditWebkit('audit-756', 756, 1024),
+    auditWebkit('audit-810', 810, 1080),
+    auditChromium('audit-1023', 1023, 768),
+    auditWebkit('audit-1024', 1024, 768),
+    auditWebkit('audit-1080', 1080, 810),
+    auditChromium('audit-844x390', 844, 390),
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined

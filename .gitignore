@@ -58,3 +58,4 @@ __pycache__/
 
 # Local Vitest reporter output
 .vitest/
+/audit-results/

@@ -33,6 +33,14 @@ describe('route metadata', () => {
   it('lets the page extend under the status bar and home indicator', () => {
     expect(viewport.viewportFit).toBe('cover');
   });
+
+  // v2.0 M5-1a (WCAG 1.4.4, 1.4.10): pinch zoom must stay possible. A screen change must not set userScalable to false or cap
+  // maximumScale below 2; today it is 5. The rendered meta tag is checked in the browser by the audit harness.
+  it('keeps pinch zoom available', () => {
+    expect(viewport.initialScale).toBe(1);
+    expect(viewport.userScalable ?? true).toBe(true);
+    expect(viewport.maximumScale).toBeGreaterThanOrEqual(2);
+  });
 });
 
 describe('the site footer', () => {
