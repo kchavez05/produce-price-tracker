@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildReport, formatMarkdown, kb, middlewareBytes, overBudget, routeOfManifestKey, routeSizes, sharedJsBytes,
+  buildReport, formatMarkdown, kb, middlewareBytes, overBudget, parseEnforceMargin, routeOfManifestKey, routeSizes, sharedJsBytes,
   type AppBuildManifest, type Baseline,
 } from '../../../scripts/lib/bundle-size';
 
@@ -82,5 +82,19 @@ describe('buildReport and overBudget', () => {
     expect(text).toContain('| `/` | 100 | - | new |');
     expect(text).toContain('Shared by all routes: 100 kB. Middleware: 91 kB. CSS (all files): 12 kB.');
     expect(text).toContain('Baseline: test build.');
+  });
+});
+
+describe('parseEnforceMargin', () => {
+  it('defaults to 5 kB and reads a numeric margin, 0 included', () => {
+    expect(parseEnforceMargin('--enforce')).toBe(5);
+    expect(parseEnforceMargin('--enforce=2.5')).toBe(2.5);
+    expect(parseEnforceMargin('--enforce=0')).toBe(0);
+  });
+
+  it('throws on a margin that is empty, not a number or negative, so the gate cannot pass silently', () => {
+    for (const arg of ['--enforce=', '--enforce=abc', '--enforce=-1', '--enforce=Infinity', '--enforce=NaN']) {
+      expect(() => parseEnforceMargin(arg)).toThrow(/needs a margin in kB/);
+    }
   });
 });

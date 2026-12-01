@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, readdirSync, existsSync, writeFileSync, append
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import {
-  buildReport, formatMarkdown, middlewareBytes, overBudget, routeSizes, sharedJsBytes,
+  buildReport, formatMarkdown, middlewareBytes, overBudget, parseEnforceMargin, routeSizes, sharedJsBytes,
   type AppBuildManifest, type Baseline, type MiddlewareManifest,
 } from './lib/bundle-size';
 
@@ -53,7 +53,13 @@ if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMM
 
 const enforce = process.argv.find((arg) => arg === '--enforce' || arg.startsWith('--enforce='));
 if (enforce) {
-  const margin = enforce.includes('=') ? Number(enforce.split('=')[1]) : 5;
+  let margin: number;
+  try {
+    margin = parseEnforceMargin(enforce);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
   const over = overBudget(report, margin);
   if (over.length > 0) {
     console.error(`Over the size budget (margin ${margin} kB): ${over.join(', ')}`);

@@ -112,3 +112,15 @@ export function formatMarkdown(report: SizeReport): string {
   if (report.baseline) lines.push(`Baseline: ${report.baseline.measuredOn}.`);
   return lines.join('\n');
 }
+
+/**
+ * The margin of `--enforce[=<kB>]`: 5 when none is given, otherwise a finite number of at least 0. A margin that does not parse
+ * must fail loudly, because `Number('x')` is NaN and every comparison with NaN is false, which would make the gate pass silently.
+ */
+export function parseEnforceMargin(arg: string): number {
+  if (arg === '--enforce') return 5;
+  const raw = arg.startsWith('--enforce=') ? arg.slice('--enforce='.length).trim() : '';
+  const value = raw === '' ? NaN : Number(raw);
+  if (!Number.isFinite(value) || value < 0) throw new Error(`--enforce needs a margin in kB of 0 or more, got "${raw}"`);
+  return value;
+}
