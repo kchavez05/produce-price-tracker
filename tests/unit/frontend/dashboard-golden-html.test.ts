@@ -77,25 +77,27 @@ describe('dashboard golden HTML (guest, keyless)', () => {
     await h.waitUntil(() => h.container.querySelector('section[aria-labelledby="virtual-pantry-title"] [role="status"]') !== null);
     expectGolden('07-guest-pantry-open', h.html());
   });
+  // The Settings sheets (M4-10a) are portals outside the container, so their markup is added to the golden.
+  const withSheet = (h: DashboardHarness) => `${h.html()}\n<!-- sheet -->\n${formatHtml(document.querySelector('[role="dialog"]')!.outerHTML)}`;
   it('8a ZIP panel with an error (on Settings)', async () => {
     const h = await start();
     await h.openSettingsPanel('Location');
-    const input = h.container.querySelector<HTMLInputElement>('input[placeholder^="e.g. 80542"]')!;
+    const input = h.zipField()!;
     await h.type(input, '');
     await h.click(h.button('Update Location')); // an empty entry is rejected
-    await h.waitUntil(() => h.container.textContent?.includes('Please enter a valid 5-digit US ZIP code.') === true);
-    expectGolden('08a-zip-modal-error', h.html());
+    await h.waitUntil(() => h.pageText().includes('Please enter a valid 5-digit US ZIP code.'));
+    expectGolden('08a-zip-modal-error', withSheet(h));
   });
   it('8b stores panel (on Settings)', async () => {
     const h = await start();
     await h.openSettingsPanel('My Stores');
-    expectGolden('08b-stores-modal', h.html());
+    expectGolden('08b-stores-modal', withSheet(h));
   });
   it('8c weekly digest with a digest (on Settings)', async () => {
     const h = await start({ onFetch: (input) => (input.startsWith('/api/cron/weekly-sync?') ? Response.json(digest) : undefined) });
     await h.openSettingsPanel('Weekly Digest');
-    await h.waitUntil(() => h.container.textContent?.includes('Weekend prep digest') === true);
-    expectGolden('08c-alerts-modal-digest', h.html());
+    await h.waitUntil(() => h.pageText().includes('Weekend prep digest'));
+    expectGolden('08c-alerts-modal-digest', withSheet(h));
   });
   it('8d account modal (on Settings)', async () => {
     const h = await start();

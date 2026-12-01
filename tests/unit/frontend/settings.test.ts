@@ -8,6 +8,7 @@ import {
   aliceSync, createDashboardHarness, keylessPayload, type DashboardHarness, type FetchHandler,
 } from 'tests/helpers/dashboard-harness';
 import type { UserSyncPayload, WeeklySyncCronResult } from '@/types/domain';
+import { ALL_STORE_CHAINS } from '@/data/store-registry';
 
 const payload = keylessPayload();
 let harness: DashboardHarness | undefined;
@@ -118,26 +119,35 @@ describe('Back', () => {
 });
 
 describe('Shopping', () => {
-  it('shows the location and stores as rows that open their panels in place', async () => {
+  // v2.0 M4-10a: the rows open sheets (a portal outside the container), named by their titles.
+  const sheetNamed = (name: string) => [...document.querySelectorAll('[role="dialog"]')]
+    .find((dialog) => document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')?.textContent === name) ?? null;
+
+  it('shows the location and stores as rows that open their sheets, one at a time', async () => {
     const h = await start();
     const shopping = settingsSection(h, 'Shopping');
     expect(shopping.textContent).toContain('Mead / Longmont, CO 80542');
     expect(shopping.textContent).toContain('6 selected');
-    expect(text(h)).not.toContain('Change Grocery Location');
+    expect(sheetNamed('Location')).toBeNull();
     await h.click(buttonIn(shopping, 'Location'));
-    expect(shopping.textContent).toContain('Change Grocery Location');
+    const location = sheetNamed('Location')!;
+    expect(location.getAttribute('aria-modal')).toBe('true');
+    expect(location.querySelector('form input[maxlength="5"]')).not.toBeNull();
+    // Nothing is drawn in place under the rows any more.
+    expect(shopping.querySelectorAll('form, input').length).toBe(0);
+    await h.click(location.querySelector<HTMLButtonElement>('button[aria-label="Close location"]')!);
+    expect(sheetNamed('Location')).toBeNull();
     await h.click(buttonIn(shopping, 'My Stores'));
-    expect(shopping.textContent).toContain('My Stores');
-    expect(shopping.querySelectorAll('form, input').length).toBeGreaterThan(0);
+    expect(sheetNamed('My Stores')!.querySelectorAll('input[type="checkbox"]')).toHaveLength(ALL_STORE_CHAINS.length);
   });
 
   it('changes the ZIP through the same action as before (a refetch for the new ZIP)', async () => {
     const h = await start();
     const shopping = settingsSection(h, 'Shopping');
     await h.click(buttonIn(shopping, 'Location'));
-    const input = shopping.querySelector<HTMLInputElement>('input[placeholder^="e.g. 80542"]')!;
-    await h.type(input, '80202');
-    await h.click(buttonIn(shopping, 'Update Location'));
+    const location = sheetNamed('Location')!;
+    await h.type(location.querySelector<HTMLInputElement>('input[maxlength="5"]')!, '80202');
+    await h.click(buttonIn(location, 'Update Location'));
     await h.waitUntil(() => dashboardRequests(h).some((r) => r.url.includes('zip=80202')));
     expect(localStorage.getItem('pantrybot_user_zip')).toBe('80202');
   });
@@ -302,13 +312,18 @@ describe('Account', () => {
     expect(h.path()).toBe('/settings');
   });
 
-  it('opens the weekly digest preview in place', async () => {
+  it('opens the weekly digest preview in a sheet (M4-10a)', async () => {
     const h = await start('/settings', {
       onFetch: (input) => (input.startsWith('/api/cron/weekly-sync?') ? Response.json(digest) : undefined),
     });
     const account = settingsSection(h, 'Account');
     await h.click(buttonIn(account, 'Weekly Digest'));
-    await h.waitUntil(() => account.textContent?.includes('Weekend prep digest') === true);
+    const sheet = () => [...document.querySelectorAll('[role="dialog"]')]
+      .find((dialog) => document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')?.textContent === 'Weekly digest');
+    await h.waitUntil(() => sheet()?.textContent?.includes('Weekend prep digest') === true);
+    expect(account.textContent).not.toContain('Weekend prep digest');
+    await h.click(sheet()!.querySelector<HTMLButtonElement>('button[aria-label="Close weekly digest"]')!);
+    expect(sheet()).toBeUndefined();
   });
 });
 

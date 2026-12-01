@@ -29,11 +29,12 @@ const digest = {
   recentSyncRuns: [],
 } as unknown as WeeklySyncCronResult;
 const buttons = (h: DashboardHarness) => [...h.container.querySelectorAll('button')];
-const text = (h: DashboardHarness) => h.container.textContent ?? '';
+// Page text plus an open sheet's: the Settings panels may be sheets (portals outside the container).
+const text = (h: DashboardHarness) => h.pageText();
 const cronRequests = (h: DashboardHarness) => h.requests.filter((r) => r.url.startsWith('/api/cron/weekly-sync'));
 const dashboardRequests = (h: DashboardHarness) =>
   h.requests.filter((r) => r.url.startsWith('/api/dashboard?')).map((r) => new URL(r.url, 'http://localhost'));
-const alertError = (h: DashboardHarness) => h.container.querySelector('[role="alert"]')?.textContent ?? null;
+const alertError = (h: DashboardHarness) => (document.querySelector('[role="dialog"] [role="alert"]') ?? h.container.querySelector('[role="alert"]'))?.textContent ?? null;
 /**
  * Capture the timers with the given delays instead of scheduling them, so a late real timer cannot fire after the test
  * environment is torn down (the print timer calls window.print()); every other timer runs normally. The test fires the
@@ -70,7 +71,7 @@ describe('alerts preview', () => {
     release(Response.json(digest));
     await h.waitUntil(() => text(h).includes('Weekend prep digest'));
     expect(text(h)).not.toContain('Syncing Circulars...');
-    await h.openSettingsPanel('Weekly Digest');
+    await h.closeSettingsPanel('Weekly Digest');
     expect(text(h)).not.toContain('Weekend prep digest');
     await h.openSettingsPanel('Weekly Digest');
     expect(text(h)).toContain('Weekend prep digest');
@@ -82,7 +83,7 @@ describe('alerts preview', () => {
     await h.openSettingsPanel('Weekly Digest');
     await h.waitUntil(() => !text(h).includes('Syncing Circulars...'));
     expect(alertError(h)).toBeNull();
-    await h.openSettingsPanel('Weekly Digest');
+    await h.closeSettingsPanel('Weekly Digest');
     await h.openSettingsPanel('Weekly Digest');
     expect(cronRequests(h)).toHaveLength(2);
   });
@@ -203,7 +204,7 @@ describe('stores drawer: select all', () => {
   it('selects every store, writes storage and refetches with all stores', async () => {
     const h = await start();
     await h.openSettingsPanel('My Stores');
-    const cards = () => [...h.container.querySelectorAll<HTMLElement>('div.cursor-pointer')];
+    const cards = () => h.storeToggles();
     await h.click(cards()[ALL_STORE_CHAINS.indexOf('SAFEWAY')]);
     await h.waitUntil(() => dashboardRequests(h).length > 0);
     expect(text(h)).toContain(`${ALL_STORE_CHAINS.length - 1} selected`);

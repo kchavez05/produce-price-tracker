@@ -23,14 +23,13 @@ import PlanDishes from '@/modules/plan/PlanDishes';
 import PlanHeader from '@/modules/plan/PlanHeader';
 import PantryDrawer from '@/modules/pantry/PantryDrawer';
 import SignInHost from '@/modules/shell/SignInHost';
-import AlertsPanel from '@/modules/shell/AlertsPanel';
 import FreshnessDetails from '@/modules/shop/FreshnessDetails';
 import HeaderPrimary, { describeSync } from '@/modules/shell/HeaderPrimary';
 import { BottomNavigation, SideNavigation } from '@/modules/shell/PrimaryNavigation';
 import ShopViewNav from '@/modules/shop/ShopViewNav';
 import ShopFilters from '@/modules/shop/ShopFilters';
-import StoresPanel from '@/modules/shell/StoresPanel';
-import ZipPanel from '@/modules/shell/ZipPanel';
+import { DigestSheet, LocationSheet, StoresSheet } from '@/modules/settings/ShoppingSheets';
+import { ALL_STORE_CHAINS, resolveStoreBanner } from '@/data/store-registry';
 import type { UserSyncPayload, WeeklySyncCronResult } from '@/types/domain';
 
 // Other tests leave portal sheets behind, so look for the sign-in sheet by its titles, not for "the" dialog.
@@ -345,50 +344,79 @@ describe('Shell components on the contexts, without the shell', () => {
     expect(pushes).toEqual([]);
   });
 
-  it('ZipPanel edits and submits the ZIP through the Location context and closes through Shell state', async () => {
-    const h = await mountModules(() => createElement(ZipPanel));
-    const input = () => h.container.querySelector<HTMLInputElement>('input[placeholder^="e.g. 80542"]')!;
+  // v2.0 M4-10a: the old drawers are sheets now (a portal outside the container), each open while its context flag is set.
+  // Found by title: an earlier test in this file can leave another sheet (Preferences) in the document.
+  let title = '';
+  const sheet = () => [...document.querySelectorAll('[role="dialog"]')]
+    .find((dialog) => document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')?.textContent === title) ?? null;
+  const sheetText = () => sheet()?.textContent ?? '';
+  const sheetButton = (find: (b: HTMLButtonElement) => boolean) => [...(sheet()?.querySelectorAll('button') ?? [])].find(find)!;
+  const press = async (h: DashboardHarness, find: (b: HTMLButtonElement) => boolean) => {
+    await act(async () => { sheetButton(find).click(); await h.settle(); });
+  };
+
+  it('LocationSheet edits and submits the ZIP through the Location context and closes through it', async () => {
+    title = 'Location';
+    const h = await mountModules(() => createElement(LocationSheet));
+    expect(sheet()).toBeNull();
+    const input = () => sheet()!.querySelector<HTMLInputElement>('input[maxlength="5"]')!;
     await act(async () => { seen.location.setShowZipModal(true); seen.location.setZipError('stale'); await h.settle(); });
+    expect(sheet()!.getAttribute('aria-modal')).toBe('true');
     await h.type(input(), '80a30b1');
     expect(seen.location.zipInput).toBe('80301');
     expect(seen.location.zipError).toBeNull();
     await h.type(input(), '');
-    await click(h, (b) => b.textContent?.includes('Update Location') === true);
+    await press(h, (b) => b.textContent?.includes('Update Location') === true);
     await h.waitUntil(() => seen.location.zipError !== null);
-    expect(text(h)).toContain('Please enter a valid 5-digit US ZIP code.');
-    await click(h, (b) => b.textContent === '✕');
+    expect(sheetText()).toContain('Please enter a valid 5-digit US ZIP code.');
+    expect(input().getAttribute('aria-invalid')).toBe('true');
+    await press(h, (b) => b.getAttribute('aria-label') === 'Close location');
     expect(seen.location.showZipModal).toBe(false);
+    expect(sheet()).toBeNull();
   });
 
-  it('StoresPanel toggles and selects stores through the Preferences and Shell contexts', async () => {
-    const h = await mountModules(() => createElement(StoresPanel));
-    const cards = () => [...h.container.querySelectorAll<HTMLElement>('div.cursor-pointer')];
-    expect(text(h)).toContain(`My Grocery Stores (${seen.preferences.activeStores.length} Active in ${seen.dashboard.data.cityLabel})`);
-    const all = seen.preferences.activeStores.length;
-    await act(async () => { cards()[0].click(); await h.settle(); });
-    expect(seen.preferences.activeStores).toHaveLength(all - 1);
-    await click(h, (b) => b.textContent === 'Select All');
-    expect(seen.preferences.activeStores).toHaveLength(all);
+  it('StoresSheet toggles and selects stores through the Preferences and Shell contexts', async () => {
+    title = 'My Stores';
+    const h = await mountModules(() => createElement(StoresSheet));
     await act(async () => { seen.shell.setShowStoresModal(true); await h.settle(); });
-    await click(h, (b) => b.textContent === '✕');
+    const boxes = () => [...sheet()!.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const all = seen.preferences.activeStores.length;
+    expect(sheetText()).toContain(`${all} of ${ALL_STORE_CHAINS.length} selected in ${seen.dashboard.data.cityLabel}`);
+    expect(boxes().map((box) => box.checked)).toEqual(ALL_STORE_CHAINS.map((chain) => seen.preferences.activeStores.includes(chain)));
+    // Each checkbox is named by its store and described by its kind of pricing.
+    expect(boxes()[0].labels?.[0]?.textContent).toContain(resolveStoreBanner(ALL_STORE_CHAINS[0], '80542'));
+    expect(document.getElementById(boxes()[0].getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
+    await act(async () => { boxes()[0].click(); await h.settle(); });
+    expect(seen.preferences.activeStores).toHaveLength(all - 1);
+    expect(boxes()[0].checked).toBe(false);
+    expect(sheetText()).toContain(`${all - 1} of ${ALL_STORE_CHAINS.length} selected`);
+    await press(h, (b) => b.textContent === 'Select All');
+    expect(seen.preferences.activeStores).toHaveLength(all);
+    await press(h, (b) => b.textContent === 'Done');
     expect(seen.shell.showStoresModal).toBe(false);
+    expect(sheet()).toBeNull();
   });
 
-  it('AlertsPanel shows the Shell context\'s digest and runs the weekly sync and the digest copy through it', async () => {
+  it('DigestSheet shows the Shell context\'s digest and runs the weekly sync and the digest copy through it', async () => {
     const writeText = vi.fn();
     onFetch = (input, init) => (input === '/api/cron/weekly-sync' && init?.method === 'POST' ? Response.json(digest) : undefined);
-    const h = await mountModules(() => createElement(AlertsPanel));
+    title = 'Weekly digest';
+    const h = await mountModules(() => createElement(DigestSheet));
     Object.assign(navigator, { clipboard: { writeText } });
-    expect(text(h)).not.toContain('Weekend prep digest');
+    await act(async () => { seen.shell.setShowAlertsModal(true); await h.settle(); });
+    expect(sheetText()).not.toContain('Weekend prep digest');
+    expect(sheetButton((b) => b.textContent === 'Copy Friday Markdown Digest').disabled).toBe(true);
     await act(async () => { seen.shell.setCronSyncResult(digest); await h.settle(); });
-    expect(text(h)).toContain('Weekend prep digest');
-    await click(h, (b) => b.textContent?.includes('Copy Friday Markdown Digest') === true);
+    expect(sheetText()).toContain('Weekend prep digest');
+    await press(h, (b) => b.textContent?.includes('Copy Friday Markdown Digest') === true);
     expect(writeText).toHaveBeenCalledWith('# Weekend digest');
     expect(seen.shell.copiedDigest).toBe(true);
     const before = h.requests.length;
-    await click(h, (b) => b.textContent?.includes('Run Weekly Sync Now') === true);
+    await press(h, (b) => b.textContent?.includes('Run Weekly Sync Now') === true);
     await h.waitUntil(() => h.requests.slice(before).some((r) => r.url === '/api/cron/weekly-sync' && r.method === 'POST'));
     expect(JSON.parse(h.requests.slice(before).find((r) => r.url === '/api/cron/weekly-sync')!.body!)).toEqual({ cycle: 'manual_sync', zipCode: '80542' });
+    await press(h, (b) => b.getAttribute('aria-label') === 'Close weekly digest');
+    expect(seen.shell.showAlertsModal).toBe(false);
   });
 });
 
