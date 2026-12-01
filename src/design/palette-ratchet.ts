@@ -1,5 +1,5 @@
-// Ratchet guard for raw Tailwind palette utilities (v2.0 M1). New code uses semantic tokens
-// (`bg-surface`, `text-muted`); the per-file count of raw palette classes may only fall.
+// Guard for raw Tailwind palette utilities. New code uses semantic tokens (`bg-surface`, `text-muted`). From v2.0 M1 to M4 this
+// was a ratchet whose per-file counts could only fall; M4-10b brought them to zero, so any raw palette class now fails.
 
 const PALETTES = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
 const PROPERTIES = 'bg|text|border|ring|from|to|via|fill|stroke|divide|outline|decoration|accent|caret|placeholder|shadow';
@@ -11,23 +11,12 @@ export function countRawPaletteClasses(source: string): number {
   return source.match(RAW_PALETTE_CLASS)?.length ?? 0;
 }
 
-export interface RatchetResult {
-  /** Files whose count rose, or that are new with a non-zero count. */
-  violations: Array<{ file: string; baseline: number; current: number }>;
-  /** Files whose count fell (baseline can be lowered). */
-  improvements: Array<{ file: string; baseline: number; current: number }>;
-}
-
-export function compareToBaseline(baseline: PaletteCounts, current: PaletteCounts): RatchetResult {
-  const violations: RatchetResult['violations'] = [];
-  const improvements: RatchetResult['improvements'] = [];
-  for (const [file, count] of Object.entries(current)) {
-    const allowed = baseline[file] ?? 0;
-    if (count > allowed) violations.push({ file, baseline: allowed, current: count });
+/** The files (path to source) that use any raw palette class, with their counts. Since M4-10b the allowed count is zero. */
+export function filesWithRawPalette(sources: Record<string, string>): PaletteCounts {
+  const found: PaletteCounts = {};
+  for (const [file, source] of Object.entries(sources)) {
+    const count = countRawPaletteClasses(source);
+    if (count > 0) found[file] = count;
   }
-  for (const [file, allowed] of Object.entries(baseline)) {
-    const count = current[file] ?? 0;
-    if (count < allowed) improvements.push({ file, baseline: allowed, current: count });
-  }
-  return { violations, improvements };
+  return found;
 }

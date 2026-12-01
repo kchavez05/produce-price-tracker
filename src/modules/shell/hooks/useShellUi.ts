@@ -16,10 +16,18 @@ import type {
 //  1. The handlers are plain functions recreated every render (not memoized), like the closures they were.
 //  2. useShellUi takes no inputs and comes first: showAiSignIn is passed to usePlanActions. useShellActions needs the
 //     account, pantry and payload hooks, so it comes after them.
+/** The shell notice's tone: a reminder is info (a polite status), a failure an error (an alert). */
+export type NoticeTone = 'info' | 'error';
+
 export function useShellUi() {
   // The tab the user was last on, so Settings (which is not a tab) can offer Back. Set by the shell on every tab change.
   const [lastTab, setLastTab] = useState<TabModule>('shop');
-  const [arbitrageToast, setArbitrageToast] = useState<string | null>(null);
+  // The shell's notice: a message and its tone (M4-10b review: a pantry failure is an error, announced assertively, not a
+  // reminder). setArbitrageToast keeps its one-argument form for the reminders; failures pass 'error'.
+  const [notice, setNotice] = useState<{ message: string; tone: NoticeTone } | null>(null);
+  const arbitrageToast = notice?.message ?? null;
+  const arbitrageToastTone: NoticeTone = notice?.tone ?? 'info';
+  const setArbitrageToast = (message: string | null, tone: NoticeTone = 'info') => setNotice(message === null ? null : { message, tone });
   const [showStoresModal, setShowStoresModal] = useState(false);
   // v1.0: Weekly Circular Cron & Smart Push Notifications Preview (Ticket #12)
   const [showAlertsModal, setShowAlertsModal] = useState(false);
@@ -37,7 +45,7 @@ export function useShellUi() {
   }
 
   return {
-    lastTab, setLastTab, arbitrageToast, setArbitrageToast,
+    lastTab, setLastTab, arbitrageToast, arbitrageToastTone, setArbitrageToast,
     showStoresModal, setShowStoresModal, showAlertsModal, setShowAlertsModal, cronSyncResult, setCronSyncResult,
     cronSyncLoading, setCronSyncLoading, cronSyncError, setCronSyncError, copiedDigest, setCopiedDigest,
     showAccountModal, setShowAccountModal, accountIntent, setAccountIntent, showAiSignIn,
@@ -64,7 +72,7 @@ interface ShellActionsArgs {
   pathname: string;
   navigate: (path: string) => void;
   setShopView: (view: ShopView) => void;
-  setArbitrageToast: (message: string | null) => void;
+  setArbitrageToast: (message: string | null, tone?: NoticeTone) => void;
   setActiveStores: (stores: StoreChain[]) => void;
   setShowAlertsModal: (show: boolean) => void;
   setCronSyncResult: (result: WeeklySyncCronResult | null) => void;
@@ -94,7 +102,7 @@ export function useShellActions({
     }
     const existing = pantry.entries.find((entry) => entry.ingredientId === pantryId);
     void pantry.save({ ...(existing ?? { ingredientId: pantryId, displayName: ingredient.name }), available: !(existing?.available && !existing.deletedAtIso) }, existing?.id)
-      .catch((error: unknown) => setArbitrageToast(error instanceof Error ? error.message : 'Could not update the pantry.'));
+      .catch((error: unknown) => setArbitrageToast(error instanceof Error ? error.message : 'Could not update the pantry.', 'error'));
   }
 
   async function handleToggleAlertsModal() {

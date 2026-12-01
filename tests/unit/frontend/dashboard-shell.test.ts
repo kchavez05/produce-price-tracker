@@ -31,6 +31,12 @@ const digest = {
 const buttons = (h: DashboardHarness) => [...h.container.querySelectorAll('button')];
 // Page text plus an open sheet's: the Settings panels may be sheets (portals outside the container).
 const text = (h: DashboardHarness) => h.pageText();
+// The shell's notice: its old "✕" button, or the Banner's labelled dismiss button (M4-10b).
+const findDismiss = (h: DashboardHarness) => [...h.container.querySelectorAll('button')]
+  .find((b) => b.textContent === '✕' || b.getAttribute('aria-label') === 'Dismiss notice');
+const dismissNotice = (h: DashboardHarness) => findDismiss(h)!;
+/** The notice's text: the element that holds its dismiss button. */
+const noticeText = (h: DashboardHarness) => findDismiss(h)?.parentElement?.textContent ?? null;
 const cronRequests = (h: DashboardHarness) => h.requests.filter((r) => r.url.startsWith('/api/cron/weekly-sync'));
 const dashboardRequests = (h: DashboardHarness) =>
   h.requests.filter((r) => r.url.startsWith('/api/dashboard?')).map((r) => new URL(r.url, 'http://localhost'));
@@ -251,8 +257,11 @@ describe('toast and drawers kept across tab switches (owner decision 1)', () => 
     const h = await start();
     await h.click(buttons(h).find((b) => /^Have it$/.test(b.textContent ?? ''))!);
     expect(text(h)).toContain('Choose the specific ingredient in Virtual Pantry');
+    // A reminder is a polite status in the info tone (M4-10b).
+    expect(findDismiss(h)!.parentElement!.getAttribute('role')).toBe('status');
+    expect(findDismiss(h)!.parentElement!.classList.contains('bg-chip')).toBe(true);
     await h.waitUntil(() => Boolean(h.container.querySelector('#virtual-pantry-title')));
-    await h.click(h.button('✕'));
+    await h.click(dismissNotice(h));
     expect(text(h)).not.toContain('Choose the specific ingredient in Virtual Pantry');
     expect(h.container.querySelector('#virtual-pantry-title')).not.toBeNull();
   });
@@ -272,8 +281,11 @@ describe('toast and drawers kept across tab switches (owner decision 1)', () => 
       ? Response.json({ error: 'Pantry unavailable.' }, { status: 500 }) : undefined), { sync: cloudBacked, accountId: 'alice' });
     // The first two cards are grouped deals (a toast, no save); the next specific ingredient triggers a save.
     await h.click(buttons(h).filter((b) => /^Have it$/.test(b.textContent ?? ''))[2]);
-    await h.waitUntil(() => h.container.querySelector('.bg-sky-950') !== null);
-    expect(h.container.querySelector('.bg-sky-950')!.textContent).toContain('This ingredient is not ready for this account yet.');
+    await h.waitUntil(() => noticeText(h) !== null);
+    expect(noticeText(h)).toContain('This ingredient is not ready for this account yet.');
+    // A pantry failure is an error (M4-10b review): an alert in the danger tone, not a polite reminder.
+    expect(findDismiss(h)!.parentElement!.getAttribute('role')).toBe('alert');
+    expect(findDismiss(h)!.parentElement!.classList.contains('bg-danger-bg')).toBe(true);
     expect(text(h)).not.toContain('Choose the specific ingredient');
   });
 
@@ -294,7 +306,7 @@ describe('toast and drawers kept across tab switches (owner decision 1)', () => 
     expect(h.container.querySelector('header')!.className).toContain('sticky');
     expect(text(h)).toContain('Choose the specific ingredient in Virtual Pantry');
     expect(h.container.querySelector('#virtual-pantry-title')).toBeNull();
-    await h.click(h.button('✕'));
+    await h.click(dismissNotice(h));
     expect(text(h)).not.toContain('Choose the specific ingredient in Virtual Pantry');
   });
 

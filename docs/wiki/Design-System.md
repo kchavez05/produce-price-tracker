@@ -36,4 +36,4 @@ Browser coverage (Tier 3, `tests/e2e/design-guide.spec.ts`, tagged `@tier3`): ax
 ## Tests and guards
 
 - Component tests use `tests/helpers/render.ts` (`renderUi`, `setValue`, `expectNoA11yViolations`); every primitive has keyboard/semantics and axe checks. jsdom has no layout, so axe color contrast is off there.
-- `npm run design:palette` is a ratchet: it counts raw Tailwind palette classes (`bg-slate-50`, `text-emerald-600`, ...) per file against `src/design/palette-baseline.json` and fails if a count grows. After migrating a screen, lower the baseline with `npm run design:palette -- --update` (it refuses to raise it).
+- `npm run design:palette` fails on any raw Tailwind palette class (`bg-slate-50`, `text-emerald-600`, ...) in `src`. It was a per-file ratchet against a baseline from M1 until M4-10b brought every count to zero; the baseline file is gone, and a unit test also checks the whole tree. Paper-only output (the print slip) uses black and white at an opacity, which are not palette classes.
