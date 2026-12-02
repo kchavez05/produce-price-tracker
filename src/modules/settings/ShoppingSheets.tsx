@@ -48,7 +48,7 @@ export function LocationSheet() {
           />
           <Button type="submit" variant="primary" className="w-full" disabled={zipLoading}>
             {zipLoading
-              ? <><RefreshCw aria-hidden="true" className="size-4 animate-spin" /><span>Updating...</span></>
+              ? <><RefreshCw aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" /><span>Updating...</span></>
               : <span>Update Location</span>}
           </Button>
         </form>
@@ -134,7 +134,7 @@ export function DigestSheet() {
         </p>
         <div className="flex flex-col gap-2 medium:flex-row">
           <Button variant="primary" className="flex-1" disabled={cronSyncLoading} onClick={handleTriggerWeeklySync}>
-            <RefreshCw aria-hidden="true" className={`size-4 ${cronSyncLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw aria-hidden="true" className={`size-4 ${cronSyncLoading ? 'animate-spin motion-reduce:animate-none' : ''}`} />
             <span>{cronSyncLoading ? 'Syncing Circulars...' : 'Run Weekly Sync Now'}</span>
           </Button>
           <Button variant="secondary" className="flex-1" disabled={!cronSyncResult} onClick={handleCopyMarkdownDigest}>

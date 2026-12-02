@@ -17,7 +17,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       type={type}
       aria-pressed={selected}
       className={cx(
-        'inline-flex min-h-touch items-center rounded-control px-3 text-sm font-semibold disabled:opacity-50',
+        'inline-flex min-h-touch min-w-touch items-center justify-center rounded-control px-3 text-sm font-semibold disabled:opacity-50',
         focusRing,
         selected ? 'bg-accent text-on-accent' : 'bg-chip text-ink',
         className,

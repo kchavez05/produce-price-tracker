@@ -11,7 +11,7 @@ import { useAccountContext, useShellContext } from '@/modules/shell/app-context'
 // queued offline are never colour-only.
 const SYNC_DOT: Record<string, string> = {
   ERROR: 'bg-danger',
-  SYNCING: 'bg-warning animate-pulse',
+  SYNCING: 'bg-warning animate-pulse motion-reduce:animate-none',
   OFFLINE_QUEUED: 'bg-warning',
 };
 

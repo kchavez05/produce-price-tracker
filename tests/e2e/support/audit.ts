@@ -139,10 +139,23 @@ export function record(testInfo: TestInfo, route: string, state: string, check: 
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+/**
+ * Wait for finite animations and transitions to finish. After a live theme switch, elements with a color transition are half-faded
+ * for a moment, and axe measures contrast on that frame (the footer links read 1.03:1 for about a second, #868). Animations that
+ * repeat forever (a spinner) never finish and are not waited for.
+ */
+export async function waitForAnimationsToSettle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const finite = document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.all(finite.map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
 /** axe at every impact with the WCAG 2.2 AA tag set; findings, never a failure. */
 export async function collectAxeAuditFindings(page: Page, exclude: string[] = []): Promise<Finding[]> {
   // Same settled-title wait as the blocking axe checks (a client navigation briefly empties document.title).
   await page.waitForFunction(() => document.title.trim() !== '');
+  await waitForAnimationsToSettle(page);
   const builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
   for (const selector of exclude) builder.exclude(selector);
   return axeAuditFindings((await builder.analyze()).violations);
