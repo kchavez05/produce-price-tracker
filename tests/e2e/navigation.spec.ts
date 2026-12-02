@@ -147,9 +147,15 @@ test.describe('navigation: nothing is lost when switching module mid-edit', () =
     const home = new DashboardPage(page);
     await home.goto();
 
-    // Pin an ingredient on the Board (its button turns to "Pinned"; the header count is hidden on a phone).
-    await page.getByRole('button', { name: /Pin to Prep/ }).first().click();
-    await expect(page.getByRole('button', { name: /Pinned/ }).first()).toBeVisible();
+    // Pin a named deal in the list (its button turns to "Pinned"; the header count is hidden on a phone). Not the first "Pin to Prep"
+    // on the page: that can be the Stock-Up Alert's, and the server reads live circulars here, so after the ZIP change below the
+    // alert may be gone and its ingredient far down the list (#851).
+    const firstDeal = page.getByRole('article').filter({ has: page.getByRole('button', { name: /Pin to Prep/ }) }).first();
+    const pinnedName = await firstDeal.getAttribute('aria-label');
+    expect(pinnedName).toBeTruthy();
+    const pinnedDeal = page.getByRole('article', { name: pinnedName!, exact: true });
+    await pinnedDeal.getByRole('button', { name: /Pin to Prep/ }).click();
+    await expect(pinnedDeal.getByRole('button', { name: /Pinned/ })).toBeVisible();
 
     // On the plan: choose 8 servings per dish and start typing an AI request.
     await home.tab('Plan').click();
@@ -182,7 +188,10 @@ test.describe('navigation: nothing is lost when switching module mid-edit', () =
     await expect(page.getByRole('radio', { name: '8' })).toBeChecked();
     await home.tab('Shop').click();
     await expect.poll(() => home.pathname).toBe('/shop');
-    await expect(page.getByRole('button', { name: /Pinned/ }).first()).toBeVisible();
-    expect(await home.priceCards.count()).toBeGreaterThan(3);
+    await expect.poll(() => home.priceCards.count()).toBeGreaterThan(3);
+    // The new ZIP's data may rank the pinned deal past the first page, so show the whole list before looking for it.
+    const showMore = page.getByRole('button', { name: /^Show \d+ more$/ });
+    while (await showMore.count()) await showMore.click();
+    await expect(pinnedDeal.getByRole('button', { name: /Pinned/ })).toBeVisible();
   });
 });
