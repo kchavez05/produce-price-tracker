@@ -74,6 +74,9 @@ test('8. the legal pages return to where they were opened from', async ({ page, 
   await page.getByRole('link', { name: /Privacy Policy/ }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy Policy');
+  // Let the page finish loading before leaving it. Clicking Back straight away cancels the /settings prefetch that Next starts as
+  // the page hydrates, and WebKit reports the cancelled fetch as a console error although the user still lands on Settings (#876).
+  await page.waitForLoadState('networkidle');
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
 });
