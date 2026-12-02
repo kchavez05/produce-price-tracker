@@ -38,8 +38,10 @@ export default function ShopPage() {
           <Button variant="secondary" className="mt-2" onClick={() => void syncDashboard()}>Try again</Button>
         </Banner>
       )}
-      <div className="no-print mb-4 flex items-center gap-2">
-        <div className="min-w-0 flex-1"><ShopViewNav /></div>
+      {/* v2.0 M5-5b (#871): the view nav needs about 221 px, so the row wraps (Filters drops under it) below about 366 px of screen
+          instead of the nav spilling under the button. From 375 px they share one row, as before. */}
+      <div className="no-print mb-4 flex flex-wrap items-center gap-2">
+        <div className="min-w-[14rem] flex-1"><ShopViewNav /></div>
         <ShopFilters />
       </div>
 
