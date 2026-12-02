@@ -126,6 +126,7 @@
 /* WebKit sizes a native select by its font and ignores padding and min-height (it drew 21 px tall), so the select gets a height of its own. */
 .explorer select {
   height: 40px;
+  padding-block: 0;
 }
 .ex-compact {
   display: none;
