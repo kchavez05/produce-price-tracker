@@ -35,7 +35,7 @@ export default function AppFooter() {
           {/* Legal & Contact Links */}
           <nav
             aria-label="Footer legal and support navigation"
-            className="flex flex-wrap items-center gap-4 font-medium text-muted"
+            className="flex flex-wrap items-center gap-x-4 font-medium text-muted"
           >
             <Link
               href="/privacy"
