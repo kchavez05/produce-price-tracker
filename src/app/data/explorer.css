@@ -53,6 +53,9 @@
 }
 .ex-top .ex-note {
   justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .ex-top a:hover {
   text-decoration: underline;
@@ -119,6 +122,11 @@
   font-size: 13px;
   max-width: 100%;
   min-height: 39px;
+}
+/* WebKit sizes a native select by its font and ignores padding and min-height (it drew 21 px tall), so the select gets a height of its own. */
+.explorer select {
+  height: 40px;
+  padding-block: 0;
 }
 .ex-compact {
   display: none;
@@ -266,7 +274,7 @@
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
-  min-height: 38px;
+  min-height: 44px;
 }
 .ex-button.primary {
   background: var(--ds-accent);
@@ -298,6 +306,8 @@
 .ex-legend label {
   flex-direction: row;
   align-items: center;
+  min-height: 44px;
+  gap: 6px;
   font-size: 12px;
   cursor: pointer;
 }
@@ -461,6 +471,13 @@
   color: var(--ds-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* M5-5c: stand-alone links, buttons and disclosures are 44 px targets; a link inside a sentence (.ex-fineprint) stays inline. */
+button.ex-link,
+summary.ex-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .ex-sr {
   position: absolute;
