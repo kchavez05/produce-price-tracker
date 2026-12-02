@@ -65,7 +65,7 @@ describe('the price chart', () => {
 describe('the /data page', () => {
   it('opts into the token color scheme and shows the footer around the Explorer', async () => {
     const { default: DataPage } = await import('@/app/data/page');
-    const tree = DataPage() as ReactElement<{ children: unknown }>;
+    const tree = (await DataPage({ searchParams: Promise.resolve({}) })) as ReactElement<{ children: unknown }>;
     const types = Children.toArray(tree.props.children as never).filter(isValidElement).map((child) => child.type);
     expect(types).toContain(TokenScope);
     const { default: AppFooter } = await import('@/components/AppFooter');

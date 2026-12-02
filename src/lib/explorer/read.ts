@@ -1,4 +1,5 @@
 import { marketClient } from '@/lib/market/client';
+import { explorerMode } from './mode';
 import { hash, record, validateConfig } from '@/lib/usda/adapter';
 import {
   publicSourceRow,
@@ -61,8 +62,7 @@ function offerPayload(input: unknown): StoreOffer {
 }
 export async function readArchive(query: ExplorerQuery) {
   const client = marketClient();
-  const mode: 'demo' | 'verified' =
-    query.mode === 'demo' || !client ? 'demo' : 'verified';
+  const mode = explorerMode(query.mode, !!client);
   const key = hash({
     mode,
     zip: query.zip,

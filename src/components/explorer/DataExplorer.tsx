@@ -42,6 +42,17 @@ const TABS = [
   ['raw', 'Raw data'],
   ['sources', 'Sources & coverage'],
 ];
+function DemoNoticeText({ reloadHref }: { reloadHref: string }) {
+  return (
+    <>
+      <span className="ex-badge demo">Demonstration</span> Deterministic example store prices. USDA reports and verified observations are
+      unavailable in this mode.{' '}
+      <Link className="ex-link" href={reloadHref || '/data'} tabIndex={-1}>
+        Reload configured data
+      </Link>
+    </>
+  );
+}
 function useResource<T>(url: string | null) {
   const [state, setState] = useState<{
     url: string | null;
@@ -84,9 +95,12 @@ function useResource<T>(url: string | null) {
 export default function DataExplorer({
   catalog,
   today,
+  demoLikely = false,
 }: {
   catalog: Catalog;
   today: string;
+  /** The page expects the demonstration data (no market client, or ?mode=demo): reserve its notice while loading. */
+  demoLikely?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -364,18 +378,19 @@ export default function DataExplorer({
         </nav>
         {history.data?.mode === 'demo' || score.data?.mode === 'demo' ? (
           <div className="ex-notice">
-            <span className="ex-badge demo">Demonstration</span> Deterministic
-            example store prices. USDA reports and verified observations are
-            unavailable in this mode.{' '}
-            <Link
-              className="ex-link"
-              href={href({ mode: params.get('mode') === 'demo' ? '' : 'demo' })}
-            >
-              Reload configured data
-            </Link>
+            <DemoNoticeText reloadHref={href({ mode: params.get('mode') === 'demo' ? '' : 'demo' })} />
           </div>
         ) : null}
-        {loading ? (
+        {loading && demoLikely && !history.data && !score.data ? (
+          // M5-5d: an invisible copy of the notice holds its exact height, so the heading and chart below do not jump down
+          // when the answer arrives. The visible words are the loading status.
+          <div className="ex-notice ex-reserve" role="status">
+            <span className="ex-reserve-text" aria-hidden="true">
+              <DemoNoticeText reloadHref="" />
+            </span>
+            <span className="ex-note ex-reserve-loading">Loading stored observations…</span>
+          </div>
+        ) : loading ? (
           <p className="ex-note" role="status">
             Loading stored observations…
           </p>
@@ -770,6 +785,11 @@ export default function DataExplorer({
               Open price history
             </Link>
           </div>
+        ) : null}
+        {loading && ['history', 'raw', 'score'].includes(tab) ? (
+          // M5-5d: the data views are far taller than their loading state. A screen of height here keeps the fine print and the footer
+          // below the fold until the data arrives, so they are not pushed down in view.
+          <div className="ex-loading-space" aria-hidden="true" />
         ) : null}
         <div className="ex-fineprint">
           Explore stored advertisements, not guaranteed shelf prices. Coupons,
