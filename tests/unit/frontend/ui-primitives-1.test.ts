@@ -46,6 +46,12 @@ describe('IconButton', () => {
     expect(click).toHaveBeenCalledOnce();
     await expectNoA11yViolations(handle.container);
   });
+  it('keeps its 44 px size in a crowded flex row: it never shrinks beside a long title', async () => {
+    handle = await renderUi(page(h(IconButton, { label: 'Close', icon: h('svg') })));
+    const tokens = q('button').className.split(/\s+/);
+    expect(tokens).toContain('size-touch');
+    expect(tokens).toContain('shrink-0');
+  });
 });
 
 describe('TextField', () => {
@@ -133,6 +139,13 @@ describe('Chip', () => {
     await handle.run(() => q<HTMLButtonElement>('button').click());
     expect(q('button').getAttribute('aria-pressed')).toBe('true');
     await expectNoA11yViolations(handle.container);
+  });
+  it('is at least 44 px wide as well as high, so a short label ("All") is still a 44 px target', async () => {
+    handle = await renderUi(page(h(Chip, null, 'All')));
+    const tokens = q('button').className.split(/\s+/);
+    expect(tokens).toContain('min-h-touch');
+    expect(tokens).toContain('min-w-touch');
+    expect(tokens).toContain('justify-center');
   });
   it('is a plain button when selected is omitted', async () => {
     handle = await renderUi(page(h(Chip, null, 'Filter')));

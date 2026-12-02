@@ -1,5 +1,5 @@
 import { DashboardPage } from './pages/DashboardPage';
-import { collectTargetFindings } from './support/audit';
+import { collectTargetFindings, waitForAnimationsToSettle } from './support/audit';
 import { expect, test } from './support/fixtures';
 import { FIXED_NOW, stubBarcodeLookup } from './support/stubs';
 
@@ -91,6 +91,26 @@ test.describe('support layer', () => {
       void problems;
       expect(await targets(page, '<button style="width:30px;height:30px">s</button>')).toEqual(['button "s"']);
       expect(await targets(page, '<button style="width:44px;height:44px">ok</button>')).toEqual([]);
+    });
+  });
+
+  // The audit scans after finite animations are done (M5-5a): a half-faded color is not what the user sees once the page settles.
+  test.describe('audit animation settle', () => {
+    test('waits for a color transition to finish, so a scan sees the settled color', async ({ page, problems }) => {
+      void problems;
+      await page.setContent('<main><p id="t" style="color:rgb(255,255,255);transition:color 500ms linear">Text</p></main>');
+      await page.evaluate(() => { document.getElementById('t')!.style.color = 'rgb(0, 0, 0)'; });
+      expect(await page.evaluate(() => getComputedStyle(document.getElementById('t')!).color)).not.toBe('rgb(0, 0, 0)'); // mid-transition
+      await waitForAnimationsToSettle(page);
+      expect(await page.evaluate(() => getComputedStyle(document.getElementById('t')!).color)).toBe('rgb(0, 0, 0)');
+    });
+
+    test('does not wait for an animation that repeats forever', async ({ page, problems }) => {
+      void problems;
+      await page.setContent('<style>@keyframes spin{to{transform:rotate(360deg)}}</style><main><i style="display:block;width:10px;height:10px;animation:spin 1s linear infinite">.</i></main>');
+      const started = Date.now();
+      await waitForAnimationsToSettle(page);
+      expect(Date.now() - started).toBeLessThan(500);
     });
   });
 });

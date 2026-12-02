@@ -3,6 +3,9 @@ import packageMetadata from '../../package.json';
 import Link from 'next/link';
 import { ChefHat, ShieldCheck, Mail, FileText, Lock, BookOpen } from 'lucide-react';
 
+// v2.0 M5-5a (#868): every link is a 44 px target, and animates color only (not at all under reduced motion).
+const LINK = 'inline-flex min-h-touch items-center gap-1 hover:text-accent hover:underline transition-colors motion-reduce:transition-none';
+
 export default function AppFooter() {
   return (
     <footer className="border-t border-border bg-surface text-xs text-muted no-print">
@@ -12,7 +15,7 @@ export default function AppFooter() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 font-bold text-ink hover:text-accent transition"
+              className="inline-flex min-h-touch items-center gap-1.5 font-bold text-ink hover:text-accent transition-colors motion-reduce:transition-none"
             >
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-accent text-on-accent">
                 <ChefHat className="h-3.5 w-3.5" />
@@ -36,35 +39,35 @@ export default function AppFooter() {
           >
             <Link
               href="/privacy"
-              className="inline-flex items-center gap-1 hover:text-accent hover:underline transition"
+              className={LINK}
             >
               <Lock className="h-3.5 w-3.5" />
               <span>Privacy Policy</span>
             </Link>
             <Link
               href="/terms"
-              className="inline-flex items-center gap-1 hover:text-accent hover:underline transition"
+              className={LINK}
             >
               <FileText className="h-3.5 w-3.5" />
               <span>Terms &amp; Conditions</span>
             </Link>
             <Link
               href="/data"
-              className="inline-flex items-center gap-1 hover:text-accent hover:underline transition"
+              className={LINK}
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>Explore the data</span>
             </Link>
             <Link
               href="/docs"
-              className="inline-flex items-center gap-1 hover:text-accent hover:underline transition"
+              className={LINK}
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>API Docs</span>
             </Link>
             <a
               href="mailto:support@pantrybot.dev?subject=PantryBot%20Support%20Inquiry"
-              className="inline-flex items-center gap-1 hover:text-accent hover:underline transition"
+              className={LINK}
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Contact Support</span>
