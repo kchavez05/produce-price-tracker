@@ -441,7 +441,7 @@ jobs:
           E2E_DESIGN_GUIDE: '1'
 
       # The server renders the curated weekly baseline with no live circular fetch (PANTRYBOT_LIVE_OFFERS=off, set by
-      # playwright.config.ts for fake-clock runs), so a market refresh cannot move a baseline (#796).
+      # playwright.config.ts for every browser run), so a market refresh cannot move a baseline (#796).
       - name: Visual snapshots (WebKit, iPhone and iPad portrait)
         if: hashFiles('tests/e2e/__screenshots__/**/*.png') != ''
         run: npm run test:e2e:visual
