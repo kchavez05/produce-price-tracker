@@ -23,19 +23,23 @@ import { expect, test } from './support/fixtures';
 const DYNAMIC_TEXT = /Planning cycle|Refresh attempted|Page generated|USDA source|week ending|updated|Updated|\bago\b/;
 
 function dynamicRegions(page: Page): Locator[] {
-  return [page.locator('p, span, time, td, dd').filter({ hasText: DYNAMIC_TEXT })];
+  // An empty date input shows the browser's own date as its placeholder, which the server's pinned clock does not reach.
+  return [page.locator('p, span, time, td, dd').filter({ hasText: DYNAMIC_TEXT }), page.locator('input[type="date"]:not([value]), input[type="date"][value=""]')];
 }
 
 async function snapshot(page: Page, name: string): Promise<void> {
   await expect.soft(page).toHaveScreenshot(`${name}.png`, { mask: dynamicRegions(page), maskColor: '#9ca3af' });
 }
 
-/** Open a sheet from its trigger, snapshot it, and close it again. */
+/**
+ * Open a sheet from its trigger, snapshot it, and close it again. The image is the sheet itself: masks are painted over the
+ * whole page whatever is on top, so a masked line behind the sheet would hide part of it.
+ */
 async function snapshotSheet(page: Page, trigger: Locator, title: string, name: string): Promise<void> {
   await trigger.click();
   const sheet = page.getByRole('dialog', { name: title });
   await expect(sheet).toBeVisible();
-  await snapshot(page, name);
+  await expect.soft(sheet).toHaveScreenshot(`${name}.png`);
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
 }
@@ -113,6 +117,8 @@ test.describe('visual: dashboard', () => {
     await expect.poll(() => home.pathname).toBe('/plan');
     const card = page.getByRole('region', { name: 'AI meal plan' });
     await expect(card.getByRole('button', { name: 'Sign in to use' })).toBeVisible();
+    // Centered first: left at the bottom edge, the card would sit under the fixed tab bar on a phone.
+    await card.evaluate((element) => element.scrollIntoView({ block: 'center' }));
     await expect.soft(card).toHaveScreenshot('ai-chef-signed-out.png');
   });
 
