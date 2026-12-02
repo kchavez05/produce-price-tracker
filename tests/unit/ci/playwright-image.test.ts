@@ -50,9 +50,11 @@ describe('Playwright image in CI', () => {
     }
   });
 
-  it('renders the visual snapshots from the curated baseline, with no live circular fetch (#796)', () => {
+  it('renders every browser run from the curated baseline, with no live circular fetch (#796, #879)', () => {
     const config = readFileSync(join(root, 'playwright.config.ts'), 'utf8');
-    expect(config).toMatch(/fakeClock \? \{ PANTRYBOT_LIVE_OFFERS: 'off' \} : \{\}/);
+    // Unconditional: smoke, Tier 3, audit and perf runs must not depend on what the circulars say today.
+    expect(config).toMatch(/^ {10}PANTRYBOT_LIVE_OFFERS: 'off',$/m);
+    expect(config.match(/PANTRYBOT_LIVE_OFFERS:/g)).toHaveLength(1);
     expect(readFileSync(join(root, 'package.json'), 'utf8')).toMatch(/"test:e2e:visual": "E2E_FAKE_CLOCK=1 /);
     expect(readFileSync(join(root, 'package.json'), 'utf8')).toMatch(/"test:e2e:update": "E2E_FAKE_CLOCK=1 /);
   });

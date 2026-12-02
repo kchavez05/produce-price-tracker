@@ -148,8 +148,8 @@ test.describe('navigation: nothing is lost when switching module mid-edit', () =
     await home.goto();
 
     // Pin a named deal in the list (its button turns to "Pinned"; the header count is hidden on a phone). Not the first "Pin to Prep"
-    // on the page: that can be the Stock-Up Alert's, and the server reads live circulars here, so after the ZIP change below the
-    // alert may be gone and its ingredient far down the list (#851).
+    // on the page: that can be the Stock-Up Alert's, and after the ZIP change below the alert may be gone and its ingredient far
+    // down the list (#851).
     const firstDeal = page.getByRole('article').filter({ has: page.getByRole('button', { name: /Pin to Prep/ }) }).first();
     const pinnedName = await firstDeal.getAttribute('aria-label');
     expect(pinnedName).toBeTruthy();
