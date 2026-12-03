@@ -36,6 +36,8 @@ describe('the loading state', () => {
     expect(html).toMatch(/<div class="ex-notice ex-reserve" role="status">/);
     expect(reserve).toContain('Loading stored observations…');
     expect(reserve).toMatch(/<span class="ex-reserve-text" aria-hidden="true">.*Deterministic example store prices\./);
+    // The hidden copy's link must never take focus (#892 kept this while restoring the visible one).
+    expect(reserve).toMatch(/<a [^>]*tabindex="-1"[^>]*>Reload configured data<\/a>/);
   });
 
   it('keeps the plain loading line when verified data is expected, so there is no empty gap', async () => {

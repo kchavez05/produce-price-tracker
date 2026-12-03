@@ -48,7 +48,14 @@ export interface PageFlags {
   cameraEnabled?: boolean;
 }
 
+// Next.js mounts a new page when the path changes (/pantry to /pantry/item/<id>, one dish to another), so page-local state
+// is lost there. The page is keyed by the path to behave the same (#892).
 function TestPage({ flags }: { flags: PageFlags }) {
+  const { pathname } = useAppRouter();
+  return createElement(PageFor, { key: pathname, flags });
+}
+
+function PageFor({ flags }: { flags: PageFlags }) {
   const { pathname } = useAppRouter();
   const current = moduleOfPath(pathname);
   if (current === 'welcome') return createElement(WelcomePage);

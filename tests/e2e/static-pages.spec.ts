@@ -80,3 +80,13 @@ test('8. the legal pages return to where they were opened from', async ({ page, 
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
 });
+
+// #892: the demonstration notice's reload link is shared with the invisible copy that reserves its height while loading. Only
+// that copy may be out of the Tab order. Asserted on the attribute: WebKit's own Tab key skips links by default.
+test('6. the Data Explorer demonstration notice keeps its reload link in the Tab order', async ({ page, problems }) => {
+  void problems;
+  await page.goto('/data?mode=demo');
+  const link = page.getByRole('link', { name: 'Reload configured data' }).filter({ visible: true });
+  await expect(link).toBeVisible();
+  await expect(link).not.toHaveAttribute('tabindex', '-1');
+});

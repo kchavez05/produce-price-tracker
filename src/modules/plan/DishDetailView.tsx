@@ -1,7 +1,7 @@
 'use client';
 
 import { Bookmark, Check, ChevronLeft, ListChecks } from 'lucide-react';
-import { Badge, Button, EmptyState } from '@/components/ui';
+import { Badge, Banner, Button, EmptyState } from '@/components/ui';
 import { focusRing } from '@/components/ui/cx';
 import { formatPantryRequirement } from '@/lib/pantry/recipe';
 import { pantryPriceLabel } from '@/lib/pantry/pricing';
@@ -20,7 +20,7 @@ import {
 export default function DishDetailView({ dishId }: { dishId: string }) {
   const { activeTrio, data } = useDashboardContext();
   const { currentZip } = useLocationContext();
-  const { handleToggleSaveRecipe } = usePlanContext();
+  const { handleToggleSaveRecipe, aiBannerKind, aiBannerMessage, setAiBannerMessage } = usePlanContext();
   const { savedRecipeIds } = useAccountContext();
   const dish = activeTrio.find((candidate) => candidate.id === dishId) ?? data.allRankedDishes.find((candidate) => candidate.id === dishId);
   const back = (
@@ -134,6 +134,16 @@ export default function DishDetailView({ dishId }: { dishId: string }) {
           <p><strong>Reheat &amp; Storage Tip:</strong> {dish.reheatTip}</p>
         </div>
       </section>
+
+      {/* A failed save is also said here, beside Save: below the wide breakpoint the Plan column, which holds the other copy, is hidden (#892). */}
+      {aiBannerKind === 'save-error' && aiBannerMessage && (
+        <div data-testid="dish-save-error" className="wide:hidden">
+          <Banner tone="error" title="Recipe not saved">
+            <p>{aiBannerMessage}</p>
+            <Button variant="secondary" className="mt-2" onClick={() => setAiBannerMessage(null)}>Dismiss</Button>
+          </Banner>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <AppLink

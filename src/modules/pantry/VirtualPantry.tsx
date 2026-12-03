@@ -34,7 +34,12 @@ interface Props {
   /** An entry's name as it is shown in the list (the adapter makes it a link to the ingredient detail). */
   renderEntryName?: (entry: PantryEntry, name: ReactNode) => ReactNode;
   selectedId?: string | null;
+  /** The search and filter, when something above keeps them across pages; otherwise the list keeps its own. */
+  view?: PantryListView;
+  onViewChange?: (change: Partial<PantryListView>) => void;
 }
+
+export interface PantryListView { query: string; filter: 'ALL' | 'HAVE' | 'OUT' }
 // v2.0 M4-4a (wireframes Pantry and Pantry Empty): the Pantry list. Search is the first control; the optional Scan and Voice entries
 // stay where they were (their screens are M4-4c); a banner says nothing here is required; chips filter the list (All, Have, Out);
 // each ingredient has a Yes/No toggle (a radio group) and its name links to the ingredient detail (M4-4b: editing and removing moved
@@ -47,8 +52,11 @@ export default function VirtualPantry(props: Props) {
   const speechTrigger = useRef<HTMLButtonElement>(null);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
   const barcodeTrigger = useRef<HTMLButtonElement>(null);
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<'ALL' | 'HAVE' | 'OUT'>('ALL');
+  const [ownView, setOwnView] = useState<PantryListView>({ query: '', filter: 'ALL' });
+  const { query, filter } = props.view ?? ownView;
+  const changeView = props.onViewChange ?? ((change: Partial<PantryListView>) => setOwnView((current) => ({ ...current, ...change })));
+  const setQuery = (next: string) => changeView({ query: next });
+  const setFilter = (next: PantryListView['filter']) => changeView({ filter: next });
   const [editing, setEditing] = useState<PantryEntryInput | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [importPreview, setImportPreview] = useState(false);

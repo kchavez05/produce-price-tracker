@@ -45,10 +45,9 @@ export default function PlanHeader() {
   const { showAiSignIn } = useShellContext();
   const { canUseAi, effectiveOnHandIds } = useAccountContext();
   const {
-    aiLoading, customPrompt, aiBannerMessage, aiBannerKind, setAiBannerMessage, setCustomPrompt, handleGenerateAiPlan, useStandardSuggestions,
+    aiLoading, pantryHintHidden, setPantryHintHidden, customPrompt, aiBannerMessage, aiBannerKind, setAiBannerMessage, setCustomPrompt, handleGenerateAiPlan, useStandardSuggestions,
   } = usePlanContext();
   const [prefsOpen, setPrefsOpen] = useState(false);
-  const [hintHidden, setHintHidden] = useState(false);
   const filtered = macroGoal !== 'ANY' || dietaryConstraints.length > 0 || applianceFilter !== 'ANY';
   const summary = [
     macroGoal === 'ANY' ? 'Any macros' : MACROS.find((m) => m.id === macroGoal)?.label,
@@ -72,8 +71,8 @@ export default function PlanHeader() {
         <span className="inline-flex shrink-0 items-center gap-1.5 text-accent"><SlidersHorizontal aria-hidden="true" className="size-4" />Edit preferences</span>
       </Button>
 
-      {effectiveOnHandIds.length === 0 && !hintHidden && (
-        <Banner onDismiss={() => setHintHidden(true)} dismissLabel="Hide hint">Mark what you have in Pantry to lower the cost.</Banner>
+      {effectiveOnHandIds.length === 0 && !pantryHintHidden && (
+        <Banner onDismiss={() => setPantryHintHidden(true)} dismissLabel="Hide hint">Mark what you have in Pantry to lower the cost.</Banner>
       )}
 
       <Card as="section" aria-label="Cost summary" className="space-y-3">
