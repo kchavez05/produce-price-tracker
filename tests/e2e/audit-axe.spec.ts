@@ -4,9 +4,9 @@ import { collectAxeAuditFindings, record } from './support/audit';
 import { journeys } from './support/audit-journeys';
 import { test } from './support/fixtures';
 
-// v2.0 M5-1b audit harness, part 2a (advisory): axe over every journey state and sheet, in the light and the dark theme, at every impact
+// v2.0 M5-1b audit harness, part 2a (blocking since M5-6c): axe over every journey state and sheet, in the light and the dark theme, at every impact
 // (not only serious and critical) with the WCAG 2.2 AA tag set added (axe-core 4.14.1 has wcag22aa; its one rule is target-size at 24 px).
-// The blocking checks in the Tier 2 journeys are unchanged. The theme is switched through the system color scheme, as a device does.
+// The Tier 2 journeys check the same tags and impacts on their screens. The theme is switched through the system color scheme, as a device does.
 
 const SCHEMES = ['light', 'dark'] as const;
 

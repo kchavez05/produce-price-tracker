@@ -6,7 +6,7 @@ import { test } from './support/fixtures';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-// v2.0 M5-1b audit harness, part 2b (advisory): the user-preference media features.
+// v2.0 M5-1b audit harness, part 2b: the user-preference media features. Reduced motion blocks since M5-6c; forced colors stays advisory.
 //  - prefers-reduced-motion: reduce. Every element's computed transition and animation must stop moving things (WCAG 2.3.3); an
 //    infinite animation (a spinner, a pulse) or a movement transition that still runs is a finding.
 //  - forced-colors: active (Chromium only; WebKit cannot emulate it). The focus indicator of each Tab stop must be an outline or a border,

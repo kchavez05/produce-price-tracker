@@ -7,12 +7,12 @@ import { journeys } from './support/audit-journeys';
 import { TEXT_SPACING_CSS } from './support/audit-rules';
 import { test } from './support/fixtures';
 
-// v2.0 M5-1a audit harness, part 1 (advisory). One pass over every redesigned screen, its detail states and its sheets (the journeys in
+// v2.0 M5-1a audit harness, part 1 (blocking since M5-6c). One pass over every redesigned screen, its detail states and its sheets (the journeys in
 // support/audit-journeys.ts) at the audit widths (599, 600, 756, 810, 1023, 1024, 1080, the short 844x390 and the 320 reflow width; see the
-// audit-* projects in playwright.config.ts). For each state it records, without failing: horizontal page scroll (and so the 320 px reflow,
+// audit-* projects in playwright.config.ts). For each state it records, and fails on: horizontal page scroll (and so the 320 px reflow,
 // WCAG 1.4.10), content clipped by overflow:hidden, and touch targets under 44 px. At 320 and 600 it repeats the clipping and scroll checks
 // with the WCAG 1.4.12 text spacing override, removed again before the next state. The zoom guard (WCAG 1.4.4) is checked once per project.
-// Findings go to audit-results/ and become issues sorted by the severity policy (M5 plan decision 18); nothing blocks until M5-6.
+// Findings go to audit-results/; which of them fail is decided in support/audit-rules.ts (blockingFindings).
 
 const SPACING_PROJECTS = new Set(['audit-320', 'audit-600']);
 

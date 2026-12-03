@@ -1,9 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import allowlist from './a11y-allowlist.json';
+import { WCAG_TAGS } from './audit-rules';
 import { SCROLL_RULE, axeEntries, describeResult, evaluateAllowlist, scrollEntries, type AllowlistEntry, type Finding } from './allowlist';
-
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 export interface AxeOptions {
   /**
@@ -13,7 +12,7 @@ export interface AxeOptions {
   exclude?: string[];
 }
 
-/** Run axe on the page and return serious and critical WCAG A/AA violations as findings. */
+/** Run axe on the page and return every WCAG 2.0 to 2.2 A/AA violation, at every impact, as findings (M5-6c). */
 export async function collectAxeFindings(page: Page, options: AxeOptions = {}): Promise<Finding[]> {
   // Next.js briefly empties document.title while it swaps the page during a client navigation (seen on about one run in
   // five when axe runs right after a tab click), which axe reports as document-title. Wait for the settled title so the
@@ -22,9 +21,7 @@ export async function collectAxeFindings(page: Page, options: AxeOptions = {}): 
   const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS);
   for (const selector of options.exclude ?? []) builder.exclude(selector);
   const results = await builder.analyze();
-  return results.violations
-    .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-    .map((violation) => ({ rule: violation.id, nodes: violation.nodes.length }));
+  return results.violations.map((violation) => ({ rule: violation.id, nodes: violation.nodes.length }));
 }
 
 /** True when the page scrolls horizontally (content wider than the viewport). */
@@ -39,7 +36,7 @@ function assertResult(entries: AllowlistEntry[], screen: string, project: string
 }
 
 /**
- * Fail on any serious or critical axe violation that is not allowlisted, or any stale entry.
+ * Fail on any axe violation that is not allowlisted, or any stale entry.
  * Overflow entries belong to checkNoHorizontalScroll and are not considered here.
  */
 export async function checkAccessibility(page: Page, screen: string, project: string, options: AxeOptions = {}): Promise<void> {
