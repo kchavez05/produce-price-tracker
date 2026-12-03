@@ -79,6 +79,8 @@ export default defineConfig({
     // Visual snapshots (spec section 6): same viewports, only visual.spec.ts, run on their own.
     { name: 'visual-iphone', testMatch: VISUAL_SPEC, use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
     { name: 'visual-ipad', testMatch: VISUAL_SPEC, use: { ...devices['iPad (gen 7)'], viewport: { width: 820, height: 1180 } } },
+    // The owner's iPad mini in landscape, and where the sidebar layout starts (M5-4).
+    { name: 'visual-ipad-landscape', testMatch: VISUAL_SPEC, use: { ...devices['iPad (gen 7)'], viewport: { width: 1024, height: 768 } } },
 
     // Audit harness, part 1 (M5-1a, advisory, run on its own with npm run test:e2e:audit): the extra width bands, the short
     // height and the 320 px reflow width. Nothing here is part of Tier 2 or Tier 3.

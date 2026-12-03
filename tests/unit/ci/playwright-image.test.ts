@@ -58,4 +58,11 @@ describe('Playwright image in CI', () => {
     expect(readFileSync(join(root, 'package.json'), 'utf8')).toMatch(/"test:e2e:visual": "E2E_FAKE_CLOCK=1 /);
     expect(readFileSync(join(root, 'package.json'), 'utf8')).toMatch(/"test:e2e:update": "E2E_FAKE_CLOCK=1 /);
   });
+
+  it('compares and regenerates the same visual projects, iPad landscape included (M5-4)', () => {
+    const scripts = (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts;
+    const projects = (script: string) => [...scripts[script].matchAll(/--project=(\S+)/g)].map((match) => match[1]);
+    expect(projects('test:e2e:visual')).toEqual(['visual-iphone', 'visual-ipad', 'visual-ipad-landscape']);
+    expect(projects('test:e2e:update')).toEqual(projects('test:e2e:visual'));
+  });
 });
