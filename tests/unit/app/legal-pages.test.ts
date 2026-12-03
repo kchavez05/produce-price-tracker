@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ back: () => undefined, push: () => undefined }), redirect: vi.fn(), notFound: vi.fn() }));
 import PrivacyPage from '@/app/privacy/page';
 import TermsPage from '@/app/terms/page';
+import { LAST_MODULE_COOKIE, LAST_MODULE_MAX_AGE_SECONDS } from '@/modules/shell/navigation';
 
 const html = (page: () => ReturnType<typeof PrivacyPage>) => renderToStaticMarkup(createElement(page));
 const text = (markup: string) => markup
@@ -38,7 +39,7 @@ describe('the privacy policy', () => {
 
   it('keeps its dates and the three pledges', () => {
     expect(body).toContain('Effective Date: October 19, 2026');
-    expect(body).toContain('Last Updated: October 19, 2026 (v1.3.0)');
+    expect(body).toContain('Last Updated: December 3, 2026 (v2.0.0)');
     for (const pledge of ['Zero Passwords Stored', 'Row-Level Security', '2-Click Data Purge']) expect(body).toContain(pledge);
     expect(body).toContain('auth.uid() = user_id');
   });
@@ -51,6 +52,12 @@ describe('the privacy policy', () => {
     expect(body).toContain('We do not claim our account has Zero Data Retention.');
     expect(body).toContain('up to 30 days');
     expect(body).toContain('up to 24 hours');
+  });
+
+  it('discloses the last-tab cookie by its real name, content and lifetime', () => {
+    expect(body).toContain(`${LAST_MODULE_COOKIE}, holds only the name of the tab you used last (Shop, Pantry or Plan)`);
+    expect(body).toContain('It lasts up to one year.');
+    expect(LAST_MODULE_MAX_AGE_SECONDS).toBe(60 * 60 * 24 * 365);
   });
 
   it('names the two controls by their exact labels, and says they are in Settings under Account', () => {

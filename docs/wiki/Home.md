@@ -1,3 +1,5 @@
+> v2.0.0 preparation: the mobile-first redesign (Shop, Pantry and Plan screens, light and dark themes). Device pass, production acceptance and publication are pending; see [release notes](../releases/v2.0.0.md), [rollout plan](../releases/v2.0.0-rollout.md) and [tracker #682](https://github.com/kchavez05/produce-price-tracker/issues/682).
+
 > v1.7.0 preparation: verified-account app-funded AI, provisional Terra recipes, durable shared usage controls and experimental Transcribe → Luna speech entry. Personal API keys are retired; standard/manual paths remain available. Real desktop/mobile microphone behavior is unverified and owner-accepted as an experimental limitation; follow-up #760 is Backlog. See [release notes](../releases/v1.7.0.md), [Preview evidence](../research/v1.7-preview-acceptance.md) and [production tracker #750](https://github.com/kchavez05/produce-price-tracker/issues/750). Preview evidence is not production acceptance.
 
 > v1.6.3: signed-in Pantry profile repair and Freezer retirement (#712/#700). Deployment and acceptance receipts are tracked alongside [release notes](../releases/v1.6.3.md) and [tracker #722](https://github.com/kchavez05/produce-price-tracker/issues/722). Original storage and recovery remain.
@@ -18,7 +20,7 @@
 > v1.5.0: Shared market history now uses Supabase; USDA is ingested only in authenticated Wednesday batches. Current validated sources supply national retail benchmarks, not Mountain or wholesale forecasts. SQLite history is an offline demonstration fallback. The [market-data runbook](../usda-market-data.md) supersedes the historical pipeline descriptions below.
 
 
-Welcome to the project wiki for **PantryBot** — the **Smart Grocery Deal Tracker, Virtual Pantry & Weekend Meal-Prep Optimizer** (v1.7.0 release track; live deployment evidence at [#750](https://github.com/kchavez05/produce-price-tracker/issues/750)).
+Welcome to the project wiki for **PantryBot** — the **Smart Grocery Deal Tracker, Virtual Pantry & Weekend Meal-Prep Optimizer** (v2.0.0 release track; live deployment evidence at [#682](https://github.com/kchavez05/produce-price-tracker/issues/682)).
 
 ## Purpose
 
@@ -44,14 +46,16 @@ PantryBot bridges **macro agricultural supply data (USDA)**, **wholesale club bu
 4. **[OpenAPI 3.1 & Swagger UI Console](./OpenAPI-and-Swagger-Documentation.md)**
    * Production OpenAPI 3.1 REST specification (`/api/openapi.json`), interactive Swagger UI testing console (`/docs`), and endpoint documentation across all 8 backend API domains.
 5. **[Testing](./Testing.md)**
-   * The three test tiers, Playwright browser commands, the accessibility allowlist, and how visual baselines are generated and updated (CI only).
+   * The three test tiers, Playwright browser commands, the layout and accessibility audit, the size budget, the accessibility allowlist, and how visual baselines are generated and updated (CI only).
 6. **[App Structure and Module Map](./App-Structure.md)**
-   * The routes (`/shop`, `/plan`, `/pantry`), the one provider and its seven contexts, the Shop, Plan, Pantry and Shell modules, navigation and the last-used-module cookie, what survives a module switch, and the tests that cover it.
+   * The routes (`/shop`, `/pantry`, `/plan`, `/settings`, `/welcome`), the one provider and its seven contexts, the Shop, Plan, Pantry and Shell modules, navigation and the last-used-module cookie, what survives a module switch, and the tests that cover it.
 7. **[Design System](./Design-System.md)**
-   * v2.0 foundations: design tokens, light/dark themes, UI primitives, the `/design` style guide and the palette ratchet guard (not yet used by shipped screens).
+   * Design tokens, light/dark themes, UI primitives, the `/design` style guide, app icons and the color guard, used by every screen.
 8. **[Project Roadmap (`ROADMAP.md`)](../../ROADMAP.md)**
    * Historical milestones, current release scope and future mobile plans.
 9. **[Release Notes (`docs/releases/`)](../releases/)**
+   * **[v2.0.0 — Mobile-First Redesign](../releases/v2.0.0.md)**
+   * **[v1.7.0 — Sign-in AI & Experimental Speech Entry](../releases/v1.7.0.md)**
    * **[v1.6.3 — Pantry Access Repair & Freezer Retirement](../releases/v1.6.3.md)**
    * **[v1.6.2 — Barcode Entry & Static Staple Estimates](../releases/v1.6.2.md)**
    * **[v1.6.1 — Pantry Catalog Expansion](../releases/v1.6.1.md)**
