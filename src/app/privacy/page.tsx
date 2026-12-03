@@ -116,7 +116,7 @@ export default function PrivacyPolicyPage() {
           Cross-Site Scripting (XSS) and Cross-Site Request Forgery (CSRF). We do not use third-party advertising or cross-site tracking cookies.
         </p>
         <p>
-          One other first-party cookie, <InlineCode>pantrybot_last_module</InlineCode>, holds only the name of the tab you used last (Shop,
+          Another first-party cookie, <InlineCode>pantrybot_last_module</InlineCode>, holds only the name of the tab you used last (Shop,
           Pantry or Plan) so that PantryBot can reopen there. It lasts up to one year.
         </p>
       </DocSection>
