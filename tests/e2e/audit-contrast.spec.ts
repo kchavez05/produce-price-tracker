@@ -2,7 +2,7 @@ import { expect, test } from './support/fixtures';
 import { collectControls, record } from './support/audit';
 import { controlBoundaryFindings } from './support/audit-rules';
 
-// v2.0 M5-1b audit harness, part 2c (advisory): non-text contrast (WCAG 1.4.11, M5 plan decision 6) on the design guide, from computed
+// v2.0 M5-1b audit harness, part 2c (advisory, also since M5-6c): non-text contrast (WCAG 1.4.11, M5 plan decision 6) on the design guide, from computed
 // styles, in both themes. The Tier 1 token test checks the token pairs; this checks what the browser renders. A control with a visible
 // text label is reported under its own rule (boundary-low-contrast-labelled): WCAG accepts the label as the identifier, so it is
 // informational. Controls without a label (inputs, checkboxes, switches, icon buttons) with a boundary under 3:1 are the real findings.

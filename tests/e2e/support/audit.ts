@@ -1,14 +1,14 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {
-  axeAuditFindings, clippedContentFindings, horizontalScrollFindings, parseViewportMeta, targetSizeFindings, viewportZoomFindings,
+  WCAG_TAGS, axeAuditFindings, blockingFindings, clippedContentFindings, horizontalScrollFindings, parseViewportMeta, targetSizeFindings, viewportZoomFindings,
   type AuditReport, type BoxMeasure, type ControlMeasure, type Finding, type FocusMeasure, type MotionMeasure, type TargetMeasure,
 } from './audit-rules';
 
 // Browser side of the v2.0 M5-1a audit: measures the page and hands the numbers to the pure rules in audit-rules.ts.
-// Advisory: nothing here fails a test. Each check writes one JSON report under audit-results/, which CI uploads.
+// Each check writes one JSON report under audit-results/, which CI uploads. Since M5-6c a blocking finding also fails the test.
 
 const INTERACTIVE = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [role=checkbox], [role=link], [role=menuitem], [role=radio]';
 
@@ -117,7 +117,18 @@ export async function applyTextSpacing(page: Page, css: string): Promise<() => P
   };
 }
 
-/** Record a state the audit could not reach (a click blocked by an element in the way, a missing link). Never fails the test. */
+const reportFile = (project: string, route: string, state: string, check: string) =>
+  join(process.cwd(), 'audit-results', project, `${route.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'root'}--${state}--${check}.json`);
+
+/**
+ * Remove an unreachable report an earlier run left for this state. It is the one report written only when something is wrong,
+ * so without this a reused audit-results folder would show a state as unreachable long after it was fixed.
+ */
+export function clearUnreachable(route: string, state: string): void {
+  rmSync(reportFile(test.info().project.name, route, state, 'unreachable'), { force: true });
+}
+
+/** Record a state the audit could not reach (a click blocked by an element in the way, a missing link). It fails the test. */
 export function recordUnreachable(route: string, state: string, target: string, error: unknown): void {
   const text = String(error instanceof Error ? error.message : error).replace(/\u001b\[[0-9;]*m/g, '');
   const lines = text.split('\n').map((line) => line.trim());
@@ -125,19 +136,21 @@ export function recordUnreachable(route: string, state: string, target: string, 
   record(test.info(), route, state, 'unreachable', [{ rule: 'unreachable', target, detail: [lines[0], reason].filter(Boolean).join(' — ') }]);
 }
 
-/** Record one check: an annotation on the test and a JSON file under audit-results/. Never fails the test. */
+/**
+ * Record one check: an annotation on the test and a JSON file under audit-results/. A blocking finding (blockingFindings) fails
+ * the test with a soft assertion, so the journey goes on and one run reports every state.
+ */
 export function record(testInfo: TestInfo, route: string, state: string, check: string, findings: Finding[]): void {
   const report: AuditReport = { route, state, project: testInfo.project.name, check, findings };
   testInfo.annotations.push({ type: `audit:${check}`, description: `${route} ${state}: ${findings.length} finding(s)` });
   const dir = join(process.cwd(), 'audit-results', testInfo.project.name);
   mkdirSync(dir, { recursive: true });
-  const file = `${route.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'root'}--${state}--${check}.json`;
-  writeFileSync(join(dir, file), `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(reportFile(testInfo.project.name, route, state, check), `${JSON.stringify(report, null, 2)}\n`);
+  const blocking = blockingFindings(route, check, findings);
+  if (blocking.length > 0) expect.soft(blocking, `audit ${check} on ${route} (${state}, ${testInfo.project.name})`).toEqual([]);
 }
 
 // ---- M5-1b collectors ----
-
-const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /**
  * Wait for finite animations and transitions to finish. After a live theme switch, elements with a color transition are half-faded
@@ -151,12 +164,12 @@ export async function waitForAnimationsToSettle(page: Page): Promise<void> {
   });
 }
 
-/** axe at every impact with the WCAG 2.2 AA tag set; findings, never a failure. */
+/** axe at every impact with the WCAG 2.2 AA tag set. */
 export async function collectAxeAuditFindings(page: Page, exclude: string[] = []): Promise<Finding[]> {
   // Same settled-title wait as the blocking axe checks (a client navigation briefly empties document.title).
   await page.waitForFunction(() => document.title.trim() !== '');
   await waitForAnimationsToSettle(page);
-  const builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
+  const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS);
   for (const selector of exclude) builder.exclude(selector);
   return axeAuditFindings((await builder.analyze()).violations);
 }

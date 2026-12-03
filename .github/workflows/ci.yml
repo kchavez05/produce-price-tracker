@@ -271,16 +271,17 @@ jobs:
             test-results/
           retention-days: 7
 
-  # v2.0 M5-1 audit harness (advisory). Part 1 (M5-1a): the extra width bands (599, 600, 756, 810, 1023, 1024, 1080, the short 844x390
-  # and the 320 px reflow width) over every redesigned screen: horizontal scroll, clipped content, touch targets under 44 px and
-  # the text spacing override. Part 2 (M5-1b): axe at every impact with WCAG 2.2 AA in both themes over the screens and sheets,
-  # reduced motion, forced colors (Chromium) and non-text contrast on /design. Never blocks (continue-on-error); the findings are uploaded as audit-results and become issues
-  # sorted by the severity policy (M5 plan decision 18). Runs on the same triggers as Tier 3.
+  # v2.0 M5-1 audit harness, blocking since M5-6c. Part 1 (M5-1a): the extra width bands (599, 600, 756, 810, 1023, 1024, 1080, the
+  # short 844x390 and the 320 px reflow width) over every redesigned screen: horizontal scroll, clipped content, touch targets under
+  # 44 px and the text spacing override. Part 2 (M5-1b): axe at every impact with WCAG 2.2 AA in both themes over the screens and
+  # sheets, reduced motion, forced colors (Chromium) and non-text contrast on /design. Which findings fail the job is decided in
+  # tests/e2e/support/audit-rules.ts; the reports are uploaded as audit-results. Runs on the same triggers as Tier 3.
   browser-audit:
-    name: Browser Audit (M5-1, advisory, shard ${{ matrix.shard }}/4)
+    name: Browser Audit (shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
+    # v2.0 M5-6c: this job fails on a blocking finding (layout, 44 px targets, zoom, axe, reduced motion, an unreachable state;
+    # tests/e2e/support/audit-rules.ts). Forced colors and non-text contrast are recorded only.
     # Sharded like Tier 3: one process running all the tests hits the API rate limit (429), so a quarter runs per job.
     strategy:
       fail-fast: false
@@ -311,7 +312,7 @@ jobs:
         env:
           E2E_DESIGN_GUIDE: '1'
 
-      - name: Audit harness (advisory)
+      - name: Audit harness
         run: npm run test:e2e:audit -- --shard=${{ matrix.shard }}/4
         env:
           E2E_SKIP_BUILD: '1'

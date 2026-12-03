@@ -40,14 +40,16 @@ git checkout -b <type>/<short-description>
 ### Step 2: Run Local Quality Checks Before Pushing
 Before pushing a branch or opening a PR, verify all CI checks pass locally:
 ```bash
+npm run design:palette  # No raw palette classes; no unmarked hex colors outside src/design
 npm run typecheck
 npm run lint
 npm run test:unit       # Mandatory Tier 1 unit tests on feature branches
 npm run test:smoke      # Mandatory Tier 2 smoke tests for PRs to develop
 npm run test:regression # Mandatory Tier 3 regression tests for PRs to main
 npm run build
+npm run perf:size -- --enforce=5  # Bundle size budget, after the build
 ```
-Browser tests (Playwright, WebKit) are recommended locally and mandatory in CI: `npm run test:e2e:smoke` (Tier 2, runs on PRs to `develop`) and `npm run test:e2e:regression` (Tier 3, runs on PRs to `main` and on `develop` PRs labeled `run-tier3`; apply the label before pushing, because labeling alone does not retrigger CI). Install browsers once with `npx playwright install webkit chromium`. `npm run ci:local:browser` and `npm run ci:local:tier3` run `ci:local` plus the matching browser tier locally. Visual snapshot baselines are generated only by the `Visual Baselines` workflow on CI (label `update-visual-baselines`), never locally. See [`docs/wiki/Testing.md`](./docs/wiki/Testing.md).
+Browser tests (Playwright, WebKit) are recommended locally and mandatory in CI: `npm run test:e2e:smoke` (Tier 2, runs on PRs to `develop`) and `npm run test:e2e:regression` (Tier 3, runs on PRs to `main` and on `develop` PRs labeled `run-tier3`; apply the label before pushing, because labeling alone does not retrigger CI). The audit (`npm run test:e2e:audit -- --shard=1/4`, all four shards) is a blocking CI job on the Tier 3 triggers. Install browsers once with `npx playwright install webkit chromium`. `npm run ci:local:browser` and `npm run ci:local:tier3` run `ci:local` plus the matching browser tier locally. Visual snapshot baselines are generated only by the `Visual Baselines` workflow on CI (label `update-visual-baselines`), never locally. See [`docs/wiki/Testing.md`](./docs/wiki/Testing.md).
 
 ### Step 3: Push & Open a Pull Request to `develop`
 Push the branch to `origin` and open a PR targeting `develop`. Reference its issue/release parent and update the issue with the PR URL, remaining gates and In Review status:
@@ -134,7 +136,7 @@ Keep code aligned with [`docs/code-review.md`](./docs/code-review.md):
 * **Zero-Key Offline Resilience**: The app must function 100% out-of-the-box without requiring `OPENAI_API_KEY`, `GEMINI_API_KEY`, `USDA_MARS_API_KEY`, or `KROGER_CLIENT_ID`. Always provide deterministic fallbacks.
 * **AI provider selection (#731/#752, November 16, 2026)**: Provisional production models are `gpt-6.1-terra` for recipes and `gpt-transcribe` → `gpt-6-luna` for speech. Use application-owned adapters, bounded requests, durable reservations and no automatic retries or provider failover. The retained Gemini compatibility adapter uses `@google/genai` (`GoogleGenAI`); never introduce legacy `@google/generative-ai`. Selection does not waive billing/retention, hosted control or production acceptance gates.
 * **Strict TypeScript & React Hooks**: Avoid `any`, guard against division-by-zero in unit price/arbitrage calculations, and avoid masking stale closures with `eslint-disable` in React hooks.
-
+* **UI quality gates (v2.0 M5-6)**: Use semantic tokens and the `src/components/ui` primitives; a hex color outside `src/design` needs `palette-ok: <reason>`. Interactive targets are at least 44 px (the one exception: text inputs and selects on `/data`, 40 px). Browser-test and audit axe checks fail on any WCAG 2.0 to 2.2 A/AA violation, and the axe allowlist is empty. No page may scroll horizontally, clip content or block zoom, and motion stops under reduced motion. The size budget fails on more than 5 kB over `scripts/perf-baseline.json`; the baseline moves only with the owner's approval on the PR. Do not weaken a gate, add an exception or move a baseline without that approval. Timing, forced colors, non-text contrast and visual snapshots are advisory.
 
 ## 4. Code Review Rules
 

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // Every browser job runs in the official Playwright image (no browser download, no 185-package apt install; #790): the
-// Tier 2 and Tier 3 jobs, the advisory audit, performance and visual jobs, and the Visual Baselines workflow that generates what the visual job
+// Tier 2 and Tier 3 jobs, the audit job, the advisory performance and visual jobs, and the Visual Baselines workflow that generates what the visual job
 // compares against. The image bundles browsers for exactly one Playwright version, so its tag must follow the pinned
 // @playwright/test version.
 const root = process.cwd();

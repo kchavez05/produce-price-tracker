@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clippedContentFindings, horizontalScrollFindings, parseViewportMeta, summarizeReports, targetSizeFindings, viewportZoomFindings,
-  type BoxMeasure, type TargetMeasure,
+  blockingFindings, clippedContentFindings, horizontalScrollFindings, parseViewportMeta, summarizeReports, targetSizeFindings, viewportZoomFindings,
+  WCAG_TAGS, type BoxMeasure, type TargetMeasure,
 } from '../../e2e/support/audit-rules';
 
 const target = (over: Partial<TargetMeasure> = {}): TargetMeasure => ({ target: 'button', width: 44, height: 44, inlineInText: false, ...over });
@@ -244,5 +244,54 @@ describe('controlBoundaryFindings', () => {
   it('composites the control over its own backdrop chain', () => {
     // Black border on a black backdrop is invisible; the same border on white passes.
     expect(controlBoundaryFindings([control({ behind: ['rgb(0, 0, 0)'] })]).map((f) => f.rule)).toEqual(['boundary-low-contrast']);
+  });
+});
+
+describe('what fails the audit (M5-6c)', () => {
+  const some = [{ rule: 'x', target: 'div', detail: 'd' }];
+
+  it.each([
+    'horizontal-scroll', 'target-size', 'clipped-content', 'text-spacing-scroll', 'text-spacing-clipped', 'viewport-zoom',
+    'axe-light', 'axe-dark', 'reduced-motion', 'unreachable',
+  ])('%s blocks', (check) => {
+    expect(blockingFindings('/shop', check, some)).toEqual(some);
+  });
+
+  it.each(['forced-colors-axe', 'forced-colors-focus', 'non-text-contrast'])('%s stays advisory', (check) => {
+    expect(blockingFindings('/shop', check, some)).toEqual([]);
+  });
+
+  it('blocks a check nobody has classified yet', () => {
+    expect(blockingFindings('/shop', 'a-new-check', some)).toEqual(some);
+  });
+
+  describe('the one recorded exception: /data inputs and selects at their 40 px height', () => {
+    const left = (route: string, over: Partial<TargetMeasure>, check = 'target-size') =>
+      blockingFindings(route, check, targetSizeFindings([target({ target: 'select "Ingredient"', width: 326, height: 40, ...over })])).length;
+
+    it('allows a 39 to 40 px select or input on /data', () => {
+      expect(left('/data', {})).toBe(0);
+      expect(left('/data', { target: 'input#from', height: 39 })).toBe(0);
+      expect(left('/data', { target: 'select', height: 38.5 })).toBe(0);
+    });
+
+    it('still blocks it when it is smaller, narrow, on another page or another kind of control', () => {
+      expect(left('/data', { height: 38 })).toBe(1);
+      expect(left('/data', { width: 40 })).toBe(1);
+      expect(left('/shop', {})).toBe(1);
+      expect(left('/data', { target: 'button "Run"' })).toBe(1);
+      expect(left('/data', { target: 'summary "select"' })).toBe(1);
+      expect(left('/data', { target: 'selector-chip' })).toBe(1);
+    });
+
+    it('is an exception to the target check only', () => {
+      expect(left('/data', {}, 'axe-light')).toBe(1);
+    });
+  });
+});
+
+describe('axe tags (M5-6c)', () => {
+  it('cover WCAG 2.0, 2.1 and 2.2 at A and AA', () => {
+    expect(WCAG_TAGS).toEqual(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
   });
 });

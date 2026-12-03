@@ -1,5 +1,8 @@
 // v2.0 M5-1a audit rules: pure functions (no Playwright imports) so Vitest can unit test them. The browser side lives in
-// audit.ts and only measures; every decision about what counts as a finding is made here. Findings are advisory in M5-1a.
+// audit.ts and only measures; every decision about what counts as a finding, and (since M5-6c) which findings fail, is made here.
+
+/** The axe tags of the blocking checks and of the audit: WCAG 2.0, 2.1 and 2.2, levels A and AA. */
+export const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** The owner's touch target size (M5 plan decision 3): 44 CSS px square, stricter than WCAG 2.2 AA 2.5.8 (24 px). */
 export const MIN_TARGET_PX = 44;
@@ -14,6 +17,9 @@ export interface Finding {
   /** A short selector or label that points at the element. */
   target: string;
   detail: string;
+  /** Measured size in CSS px, for target findings. */
+  width?: number;
+  height?: number;
 }
 
 export interface TargetMeasure {
@@ -33,6 +39,8 @@ export function targetSizeFindings(measures: readonly TargetMeasure[]): Finding[
       rule: 'target-size',
       target: m.target,
       detail: `${Math.round(m.width)}x${Math.round(m.height)} px, under ${MIN_TARGET_PX}x${MIN_TARGET_PX}`,
+      width: m.width,
+      height: m.height,
     }));
 }
 
@@ -140,7 +148,7 @@ export interface AxeViolationLike {
   nodes: ReadonlyArray<{ target: ReadonlyArray<unknown> }>;
 }
 
-/** One finding per violation, at every impact (the M5 plan reports moderate and minor as advisory until triaged). */
+/** One finding per violation, at every impact. */
 export function axeAuditFindings(violations: readonly AxeViolationLike[]): Finding[] {
   return violations.map((violation) => ({
     rule: `axe:${violation.id}`,
@@ -293,4 +301,31 @@ export function controlBoundaryFindings(controls: readonly ControlMeasure[]): Fi
     }
   }
   return findings;
+}
+
+// ---- M5-6c: what fails ----------------------------------------------------------------------------------------------------
+
+/**
+ * Checks that are measured and recorded but never fail: forced colors (an emulation, judged from its screenshots) and the
+ * non-text contrast of controls (computed on the design guide, labelled controls among them). Every other check blocks, so a
+ * new check blocks until someone decides otherwise.
+ */
+const ADVISORY_CHECKS = new Set(['forced-colors-axe', 'forced-colors-focus', 'non-text-contrast']);
+
+/** The height the Data Explorer's text inputs and selects must still reach (they measure 39 to 40 px). */
+const MIN_EXPLORER_FIELD_PX = 38.5;
+
+/**
+ * The one recorded exception (owner, 2026-12-01): on /data the text inputs and selects stay at their 40 px height instead of
+ * 44. It does not cover their width, a smaller field, another control or another page.
+ */
+function isRecordedException(route: string, check: string, finding: Finding): boolean {
+  return check === 'target-size' && route === '/data' && /^(input|select)(#| |$)/.test(finding.target)
+    && (finding.width ?? 0) + TOLERANCE_PX >= MIN_TARGET_PX && (finding.height ?? 0) >= MIN_EXPLORER_FIELD_PX;
+}
+
+/** The findings of one report that fail the audit. */
+export function blockingFindings(route: string, check: string, findings: readonly Finding[]): Finding[] {
+  if (ADVISORY_CHECKS.has(check)) return [];
+  return findings.filter((finding) => !isRecordedException(route, check, finding));
 }

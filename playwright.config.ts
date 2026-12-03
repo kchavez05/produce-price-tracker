@@ -10,7 +10,7 @@ const VISUAL_SPEC = /visual\.spec\.ts/;
 // The helper self-tests check our fixtures, stubs and axe helper, not browser differences, so the six
 // extra Tier 3 projects skip them; the two Tier 2 projects keep them (decided 2026-11-17, Tier 3 sharding).
 const SUPPORT_SPEC = /support\.spec\.ts/;
-// The audit harness (M5-1a, advisory) has projects of its own; every other project leaves its spec out.
+// The audit harness (M5-1a, blocking since M5-6c) has projects of its own; every other project leaves its spec out.
 const AUDIT_SPEC = /audit\.spec\.ts/;
 // Part 2 (M5-1b): axe in both themes, reduced motion and forced colors, non-text contrast.
 const AUDIT_A11Y_SPEC = /audit-(axe|media|contrast)\.spec\.ts/;
@@ -82,7 +82,7 @@ export default defineConfig({
     // The owner's iPad mini in landscape, and where the sidebar layout starts (M5-4).
     { name: 'visual-ipad-landscape', testMatch: VISUAL_SPEC, use: { ...devices['iPad (gen 7)'], viewport: { width: 1024, height: 768 } } },
 
-    // Audit harness, part 1 (M5-1a, advisory, run on its own with npm run test:e2e:audit): the extra width bands, the short
+    // Audit harness, part 1 (M5-1a, run on its own with npm run test:e2e:audit): the extra width bands, the short
     // height and the 320 px reflow width. Nothing here is part of Tier 2 or Tier 3.
     auditChromium('audit-320', 320, 256),
     auditChromium('audit-599', 599),

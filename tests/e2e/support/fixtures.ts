@@ -40,7 +40,7 @@ interface Fixtures {
   /** Open another, fully isolated guest (new context, new session cookie) with the same guards. */
   newGuest: () => Promise<Page>;
   a11y: {
-    /** Fail on new serious or critical WCAG A/AA axe violations, or stale allowlist entries. */
+    /** Fail on new WCAG A/AA axe violations, at any impact, or stale allowlist entries. */
     check: (screen: string, options?: AxeOptions) => Promise<void>;
     /** Fail on horizontal page scroll unless allowlisted. */
     noHorizontalScroll: (screen: string) => Promise<void>;

@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { DashboardPage } from '../pages/DashboardPage';
 import { expect } from './fixtures';
-import { recordUnreachable } from './audit';
+import { clearUnreachable, recordUnreachable } from './audit';
 
 // v2.0 M5-1a/1b: the screens and states the audit visits, defined once. A journey opens states in order, as a user would, and
 // calls `visit` on each; the spec decides what is measured (layout in audit.spec.ts, axe in audit-axe.spec.ts, motion and forced
@@ -24,8 +24,9 @@ export interface Journey {
 
 const SWAGGER_UI = '.swagger-ui';
 
-/** Open a sheet from `trigger`, visit it, close it with Escape. A trigger that cannot be clicked is recorded, not thrown. */
+/** Open a sheet from `trigger`, visit it, close it with Escape. A trigger that cannot be clicked is recorded (and fails the test), not thrown, so the journey goes on. */
 async function visitSheet(ctx: AuditContext, route: string, name: string, trigger: Locator): Promise<void> {
+  clearUnreachable(route, `sheet-${name}`);
   try {
     await trigger.click({ timeout: 5_000 });
     await expect(ctx.page.getByRole('dialog')).toBeVisible({ timeout: 5_000 });
@@ -38,9 +39,10 @@ async function visitSheet(ctx: AuditContext, route: string, name: string, trigge
   await expect(ctx.page.getByRole('dialog')).toBeHidden({ timeout: 5_000 }).catch(() => undefined);
 }
 
-/** Open a Shop view. At a width or height where the link cannot be clicked, record that as a finding instead of failing. */
+/** Open a Shop view. At a width or height where the link cannot be clicked, record that as a finding and go on. */
 async function openView(ctx: AuditContext, view: 'Trip' | 'Radar'): Promise<boolean> {
   const { home } = ctx;
+  clearUnreachable('/shop', view.toLowerCase());
   try {
     if (!(await home.tab(view).isVisible())) await home.tab('Shop').click({ timeout: 5_000 });
     await home.tab(view).click({ timeout: 5_000 });
@@ -62,6 +64,7 @@ export const journeys: Journey[] = [
       await visitSheet(ctx, '/shop', 'filters', page.getByRole('button', { name: /^Filters/ }));
       await visitSheet(ctx, '/shop', 'price-data', page.getByRole('button', { name: 'Details', exact: true }));
       const deal = page.locator('a[href^="/shop/deal/"]').first();
+      clearUnreachable('/shop/deal/[id]', 'detail');
       if ((await deal.count()) > 0) {
         try {
           await deal.click({ timeout: 10_000 });

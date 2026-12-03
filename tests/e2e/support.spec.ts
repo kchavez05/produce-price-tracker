@@ -1,5 +1,7 @@
 import { DashboardPage } from './pages/DashboardPage';
-import { collectTargetFindings, waitForAnimationsToSettle } from './support/audit';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { clearUnreachable, collectTargetFindings, record, waitForAnimationsToSettle } from './support/audit';
 import { expect, test } from './support/fixtures';
 import { FIXED_NOW, stubBarcodeLookup } from './support/stubs';
 
@@ -40,6 +42,41 @@ test.describe('support layer', () => {
     await a11y.check('synthetic-clean');
     await page.setContent('<!doctype html><html lang="en"><head><title>Synthetic</title></head><body><main><h1>Bad</h1><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></main></body></html>');
     await expect(a11y.check('synthetic-bad')).rejects.toThrow(/new problem on "synthetic-bad".*image-alt/);
+  });
+
+  // M5-6c: the blocking axe check fails at every impact and with the WCAG 2.2 tag, not only on serious and critical.
+  test('axe helper fails a moderate violation and a WCAG 2.2 one', async ({ page, a11y, problems }) => {
+    void problems;
+    const head = '<!doctype html><html lang="en"><head><title>Synthetic</title>';
+    await page.setContent(`${head}<meta name="viewport" content="width=device-width, user-scalable=no"></head><body><main><h1>Zoom</h1></main></body></html>`);
+    await expect(a11y.check('synthetic-moderate')).rejects.toThrow(/meta-viewport/);
+    const tiny = '<button style="width:12px;height:12px;padding:0;margin:0;border:0">a</button>';
+    await page.setContent(`${head}</head><body><main><h1>Small</h1><div style="display:flex;font-size:8px">${tiny}${tiny}</div></main></body></html>`);
+    await expect(a11y.check('synthetic-wcag22')).rejects.toThrow(/target-size/);
+  });
+
+  // M5-6c: the audit blocks. record() fails the test on a blocking finding and lets the journey go on.
+  test.describe('audit gate', () => {
+    const finding = [{ rule: 'self-test', target: 'div', detail: 'synthetic' }];
+
+    test('a blocking finding fails the test', async ({}, testInfo) => {
+      test.fail(true, 'record() must fail this test');
+      record(testInfo, '/self-test', 'blocking', 'horizontal-scroll', finding);
+    });
+
+    test('advisory findings and empty reports do not', async ({}, testInfo) => {
+      record(testInfo, '/self-test', 'advisory', 'forced-colors-axe', finding);
+      record(testInfo, '/self-test', 'clean', 'horizontal-scroll', []);
+    });
+
+    test('an unreachable report from an earlier run is cleared before the state is tried again', async ({}, testInfo) => {
+      const file = join(process.cwd(), 'audit-results', testInfo.project.name, 'self_test--gone--unreachable.json');
+      record(testInfo, '/self-test', 'gone', 'unreachable', []);
+      expect(existsSync(file)).toBe(true);
+      clearUnreachable('/self-test', 'gone');
+      expect(existsSync(file)).toBe(false);
+      clearUnreachable('/self-test', 'gone');
+    });
   });
 
   test('overflow helper detects a page wider than the viewport', async ({ page, a11y, problems }) => {
