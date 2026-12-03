@@ -19,7 +19,17 @@ import type {
 /** The shell notice's tone: a reminder is info (a polite status), a failure an error (an alert). */
 export type NoticeTone = 'info' | 'error';
 
+/** The Pantry list's search and filter, and whose pantry they were set on. */
+export interface PantryView { owner: string | null; query: string; filter: 'ALL' | 'HAVE' | 'OUT' }
+
+/** The view to show for this owner: another owner (or none yet) starts clean, so a search never carries across accounts. */
+export function pantryViewFor(view: PantryView, owner: string | null): PantryView {
+  return view.owner === owner ? view : { owner, query: '', filter: 'ALL' };
+}
+
 export function useShellUi() {
+  // Kept here because opening an ingredient mounts a new Pantry page (#892).
+  const [pantryView, setPantryView] = useState<PantryView>({ owner: null, query: '', filter: 'ALL' });
   // The tab the user was last on, so Settings (which is not a tab) can offer Back. Set by the shell on every tab change.
   const [lastTab, setLastTab] = useState<TabModule>('shop');
   // The shell's notice: a message and its tone (M4-10b review: a pantry failure is an error, announced assertively, not a
@@ -45,7 +55,7 @@ export function useShellUi() {
   }
 
   return {
-    lastTab, setLastTab, arbitrageToast, arbitrageToastTone, setArbitrageToast,
+    pantryView, setPantryView, lastTab, setLastTab, arbitrageToast, arbitrageToastTone, setArbitrageToast,
     showStoresModal, setShowStoresModal, showAlertsModal, setShowAlertsModal, cronSyncResult, setCronSyncResult,
     cronSyncLoading, setCronSyncLoading, cronSyncError, setCronSyncError, copiedDigest, setCopiedDigest,
     showAccountModal, setShowAccountModal, accountIntent, setAccountIntent, showAiSignIn,

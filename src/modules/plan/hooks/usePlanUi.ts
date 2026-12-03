@@ -18,6 +18,8 @@ import type {
 // v2.0 M4-5b: the dishes' in-place expansion state is gone; a dish's full view is Dish Detail, at its own path.
 export function usePlanUi() {
   const [showAllBlueprints, setShowAllBlueprints] = useState(false);
+  // The "mark what you have" hint, once dismissed, stays dismissed while the app is open (#892).
+  const [pantryHintHidden, setPantryHintHidden] = useState(false);
   const [customPrompt, setCustomPrompt] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiBannerMessage, setAiBannerMessage] = useState<string | null>(null);
@@ -28,7 +30,7 @@ export function usePlanUi() {
   const customAiOwner = useRef<string | null>(null);
   const customAiContext = useRef<string>('');
   return {
-    showAllBlueprints, setShowAllBlueprints, customPrompt, setCustomPrompt,
+    showAllBlueprints, setShowAllBlueprints, pantryHintHidden, setPantryHintHidden, customPrompt, setCustomPrompt,
     aiLoading, setAiLoading, aiBannerMessage, setAiBannerMessage, aiBannerKind, setAiBannerKind, customAiDishes, setCustomAiDishes, customAiOwner,
     customAiContext,
   };
@@ -59,6 +61,7 @@ interface PlanActionsArgs {
   customAiContext: RefObject<string>;
   setAiLoading: (loading: boolean) => void;
   setAiBannerMessage: (message: string | null) => void;
+  aiBannerKind: 'info' | 'ai-error' | 'save-error';
   setAiBannerKind: (kind: 'info' | 'ai-error' | 'save-error') => void;
   setCustomAiDishes: (dishes: RecommendedDish[] | null) => void;
 }
@@ -66,7 +69,7 @@ interface PlanActionsArgs {
 export function usePlanActions({
   pantryOwner, pantryOwnerRef, canUseAi, savedRecipeIds, setSavedLibrary, syncDashboard, showAiSignIn, mealContextSignature,
   activeTrio, pinnedIds, effectiveOnHandIds, targetServings, customPrompt, storeFilter, currentZip, cityLabel, macroGoal,
-  dietaryConstraints, applianceFilter, customAiOwner, customAiContext, setAiLoading, setAiBannerMessage, setAiBannerKind, setCustomAiDishes,
+  dietaryConstraints, applianceFilter, customAiOwner, customAiContext, setAiLoading, setAiBannerMessage, aiBannerKind, setAiBannerKind, setCustomAiDishes,
 }: PlanActionsArgs) {
   const aiContextRef = useRef(mealContextSignature);
   aiContextRef.current = mealContextSignature;
@@ -84,6 +87,8 @@ export function usePlanActions({
   async function handleToggleSaveRecipe(dish: RecommendedDish) {
     const requestOwner = pantryOwnerRef.current;
     const isCurrentlySaved = Boolean(dish.savedInLibrary || savedRecipeIds[dish.id]);
+    // A new attempt replaces the last one's failure, so a retry that works does not leave "Recipe not saved" behind (#892).
+    if (aiBannerKind === 'save-error') setAiBannerMessage(null);
     try {
       const res = isCurrentlySaved
         ? await fetch(`/api/saved-recipes?id=${encodeURIComponent(dish.id)}`, { method: 'DELETE' })

@@ -5,6 +5,7 @@ import { focusRing } from '@/components/ui/cx';
 import { resolveStoreBanner } from '@/data/store-registry';
 import { recipePantryIngredientId } from '@/lib/pantry/recipe-identity';
 import PantryDetail, { type PantryDeal } from '@/modules/pantry/PantryDetail';
+import { pantryViewFor } from '@/modules/shell/hooks/useShellUi';
 import VirtualPantry from '@/modules/pantry/VirtualPantry';
 import AppLink from '@/modules/shell/AppLink';
 import { useAccountContext, useDashboardContext, useLocationContext, useShellContext } from '@/modules/shell/app-context';
@@ -31,7 +32,7 @@ interface PantryDrawerProps {
 
 export default function PantryDrawer({ speechConfigured = false, barcodeEnabled = false, cameraEnabled = false }: PantryDrawerProps) {
   const { pantry, pantryAccountId } = useAccountContext();
-  const { showAiSignIn, navigateTo } = useShellContext();
+  const { showAiSignIn, navigateTo, pantryView, setPantryView } = useShellContext();
   const { data, activeTrio } = useDashboardContext();
   const { currentZip } = useLocationContext();
   const { pathname } = useAppRouter();
@@ -67,6 +68,8 @@ export default function PantryDrawer({ speechConfigured = false, barcodeEnabled 
           onSave={pantry.save} onDelete={pantry.remove} onRetry={pantry.retry} onResolve={pantry.resolve}
           onImportGuest={pantry.importGuest} onReviewLegacy={pantry.reviewLegacy} onImportLegacy={pantry.importLegacy}
           selectedId={itemId}
+          view={pantryViewFor(pantryView, pantry.owner)}
+          onViewChange={(change) => setPantryView((current) => ({ ...pantryViewFor(current, pantry.owner), ...change }))}
           renderEntryName={(candidate, name) => (
             <AppLink to={{ module: 'pantry', item: candidate.id }} className={`flex min-h-touch items-center ${focusRing}`}>{name}</AppLink>
           )}

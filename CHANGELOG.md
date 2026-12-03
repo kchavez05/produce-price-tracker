@@ -25,6 +25,7 @@ Release preparation under [#714](https://github.com/kchavez05/produce-price-trac
 - Apply a guest's saved ZIP code prices when they arrive after the pantry loads (#780), and ignore late answers for an earlier ZIP code (#851).
 - Save cleared profile filters to the cloud (#807) and run a store toggle's save and refresh once (#808).
 - Touch targets, reduced motion, 320 px layout and Data Explorer layout shift (#868–#872).
+- Show a failed recipe save on Dish Detail and clear it on retry, keep the Pantry search and filter and the dismissed Plan hint across detail pages, and keep the Data Explorer's reload link in the Tab order (#892).
 
 ### Security
 - Update `ws` to 8.23.1 and the lint tooling's `minimatch` and `cross-spawn` (#888).

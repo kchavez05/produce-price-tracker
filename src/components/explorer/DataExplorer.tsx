@@ -42,12 +42,13 @@ const TABS = [
   ['raw', 'Raw data'],
   ['sources', 'Sources & coverage'],
 ];
-function DemoNoticeText({ reloadHref }: { reloadHref: string }) {
+/** `reserved` is the invisible copy that only holds the notice's height while loading: its link stays out of the Tab order. */
+function DemoNoticeText({ reloadHref, reserved = false }: { reloadHref: string; reserved?: boolean }) {
   return (
     <>
       <span className="ex-badge demo">Demonstration</span> Deterministic example store prices. USDA reports and verified observations are
       unavailable in this mode.{' '}
-      <Link className="ex-link" href={reloadHref || '/data'} tabIndex={-1}>
+      <Link className="ex-link" href={reloadHref || '/data'} tabIndex={reserved ? -1 : undefined}>
         Reload configured data
       </Link>
     </>
@@ -386,7 +387,7 @@ export default function DataExplorer({
           // when the answer arrives. The visible words are the loading status.
           <div className="ex-notice ex-reserve" role="status">
             <span className="ex-reserve-text" aria-hidden="true">
-              <DemoNoticeText reloadHref="" />
+              <DemoNoticeText reloadHref="" reserved />
             </span>
             <span className="ex-note ex-reserve-loading">Loading stored observations…</span>
           </div>
