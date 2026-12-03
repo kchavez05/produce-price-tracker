@@ -6,10 +6,11 @@ import {
   type AppBuildManifest, type Baseline, type MiddlewareManifest,
 } from './lib/bundle-size';
 
-// v2.0 M5-2: size budget report over a finished `next build` (reads `.next`). Advisory: it exits 0 and only prints the table, writes
-// perf-results/size.json and size.md, and appends to the GitHub step summary when there is one. `--enforce[=<margin kB>]` fails when a
-// route, the shared chunk or the middleware is above its baseline by more than the margin (default 5); it is for M5-6 and unused until then.
-// `--update-baseline` rewrites scripts/perf-baseline.json from the current build; do that only on purpose, with a stated reason.
+// v2.0 M5-2: size budget report over a finished `next build` (reads `.next`). It prints the table, writes perf-results/size.json and
+// size.md, and appends to the GitHub step summary when there is one. Without a flag it only reports and exits 0. With
+// `--enforce[=<margin kB>]` (the CI build job, M5-6a) it fails when a route, the shared chunk, the middleware or total CSS is above its
+// baseline by more than the margin (default 5), when a route has no baseline, or when there is no baseline file. There is no bypass flag:
+// an increase the owner approves in a PR comment is recorded in that PR with `--update-baseline --reason="..."`.
 
 const root = process.cwd();
 const next = join(root, '.next');
@@ -49,7 +50,7 @@ mkdirSync(join(root, 'perf-results'), { recursive: true });
 writeFileSync(join(root, 'perf-results', 'size.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(join(root, 'perf-results', 'size.md'), `${markdown}\n`);
 console.log(markdown);
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Bundle size (M5-2, advisory)\n\n${markdown}\n`);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Bundle size\n\n${markdown}\n`);
 
 const enforce = process.argv.find((arg) => arg === '--enforce' || arg.startsWith('--enforce='));
 if (enforce) {
@@ -63,6 +64,8 @@ if (enforce) {
   const over = overBudget(report, margin);
   if (over.length > 0) {
     console.error(`Over the size budget (margin ${margin} kB): ${over.join(', ')}`);
+    console.error('Make the build smaller. If the owner approves the increase in a PR comment (a new route included), record it in that PR:');
+    console.error('  npm run build && npm run perf:size -- --update-baseline --reason="<why, and who approved it>"');
     process.exit(1);
   }
 }

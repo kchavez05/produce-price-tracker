@@ -1,7 +1,7 @@
 // v2.0 M5-2: the size budget's arithmetic, pure so Vitest can test it. The CLI (scripts/report-bundle-size.ts) feeds it the
 // manifests from `.next` and a gzip-size function. First Load JS per route is the gzipped size of the route's unique JS files in
 // app-build-manifest.json, which reproduces the numbers `next build` prints (decision 8 of the M5 plan: deterministic size
-// budgets, advisory until M5-6).
+// budgets, blocking since M5-6a).
 
 export interface AppBuildManifest { pages: Record<string, string[]> }
 export interface MiddlewareManifest { middleware: Record<string, { files: string[] }> }
@@ -89,12 +89,25 @@ export function buildReport(
   };
 }
 
-/** Routes whose First Load JS is above their baseline by more than `marginKb`, plus the shared and middleware figures. For M5-6. */
+/**
+ * What breaks the size budget (M5 plan section 2.4): a route's First Load JS, the shared chunk, the middleware or total CSS above its
+ * baseline by more than `marginKb`. A route with no baseline fails too, so a new page cannot skip the budget, and so does a missing
+ * baseline file, so the gate never passes without comparing anything. Differences are rounded to 0.1 kB before they are compared.
+ */
 export function overBudget(report: SizeReport, marginKb: number): string[] {
-  const over = report.routes.filter((r) => r.deltaKb !== null && r.deltaKb > marginKb).map((r) => `${r.route} +${r.deltaKb} kB`);
-  if (report.baseline) {
-    if (report.sharedKb - report.baseline.sharedKb > marginKb) over.push(`shared +${Math.round((report.sharedKb - report.baseline.sharedKb) * 10) / 10} kB`);
-    if (report.middlewareKb - report.baseline.middlewareKb > marginKb) over.push(`middleware +${Math.round((report.middlewareKb - report.baseline.middlewareKb) * 10) / 10} kB`);
+  const { baseline } = report;
+  if (!baseline) return ['scripts/perf-baseline.json is missing'];
+  const over: string[] = [];
+  for (const r of report.routes) {
+    if (r.deltaKb === null) over.push(`${r.route} has no baseline`);
+    else if (r.deltaKb > marginKb) over.push(`${r.route} +${r.deltaKb} kB`);
+  }
+  const totals: Array<[string, number, number]> = [
+    ['shared', report.sharedKb, baseline.sharedKb], ['middleware', report.middlewareKb, baseline.middlewareKb], ['CSS', report.cssKb, baseline.cssKb],
+  ];
+  for (const [name, now, before] of totals) {
+    const delta = Math.round((now - before) * 10) / 10;
+    if (delta > marginKb) over.push(`${name} +${delta} kB`);
   }
   return over;
 }

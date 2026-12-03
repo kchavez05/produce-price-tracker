@@ -71,11 +71,10 @@ jobs:
       - name: Verify production Next.js build
         run: npm run build
 
-      # v2.0 M5-2: First Load JS per route against the recorded baseline (scripts/perf-baseline.json). Advisory until M5-6 turns it
-      # into a gate; it reads the build above, so it costs a second.
-      - name: Bundle size report (M5-2, advisory)
-        continue-on-error: true
-        run: npm run perf:size
+      # v2.0 M5-6a: First Load JS per route, the shared chunk, the middleware and total CSS against scripts/perf-baseline.json. A figure
+      # more than 5 kB over, or a route without a baseline, fails this job. It reads the build above, so it costs a second.
+      - name: Bundle size budget (M5-6a)
+        run: npm run perf:size -- --enforce=5
 
       - name: Upload bundle size report
         if: always()
