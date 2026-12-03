@@ -32,7 +32,7 @@ export function renderStoreBadge(store: StoreChain, currentZip: string) {
   const banner = resolveStoreBanner(store, currentZip);
   return (
     <span
-      style={{ backgroundColor: def.brandColor, color: '#ffffff' }}
+      style={{ backgroundColor: def.brandColor, color: '#ffffff' }} // palette-ok: white text on a store brand color
       className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs"
     >
       {banner}

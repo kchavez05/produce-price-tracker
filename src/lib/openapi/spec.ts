@@ -1486,9 +1486,9 @@ export const PANTRYBOT_OPENAPI_SPEC = {
           id: { $ref: '#/components/schemas/StoreChain' },
           name: { type: 'string', example: 'King Soopers' },
           bannerName: { type: 'string', example: 'King Soopers' },
-          brandColor: { type: 'string', example: '#004c97' },
-          accentBg: { type: 'string', example: '#e6f0fa' },
-          badgeTextColor: { type: 'string', example: '#002855' },
+          brandColor: { type: 'string', example: '#004c97' }, // palette-ok: API example value
+          accentBg: { type: 'string', example: '#e6f0fa' }, // palette-ok: API example value
+          badgeTextColor: { type: 'string', example: '#002855' }, // palette-ok: API example value
           hasDigitalCoupons: { type: 'boolean', example: true },
           couponAppLabel: { type: 'string', example: 'King Soopers App' },
           isEverydayLowPrice: { type: 'boolean', example: false },
