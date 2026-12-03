@@ -4,7 +4,29 @@ This roadmap tracks our evolution from the initial Proof of Concept (`v0.1`) to 
 
 ## Current release tracking
 
-Use the [current-release board](https://github.com/users/kchavez05/projects/1/views/2), [v1.7.0 milestone](https://github.com/kchavez05/produce-price-tracker/milestone/19) and [release tracker #748](https://github.com/kchavez05/produce-price-tracker/issues/748) for live scope, progress, blockers and next actions. The [issue/release workflow](docs/issue-release-tracking.md) keeps detailed task status on GitHub and approved behavior in linked specifications/decision records. Historical milestone sections below retain their original records. Merged implementation is distinct from verified production release.
+Use the [current-release board](https://github.com/users/kchavez05/projects/1/views/2), [v2.0.0 milestone](https://github.com/kchavez05/produce-price-tracker/milestone/17) and [release tracker #682](https://github.com/kchavez05/produce-price-tracker/issues/682) for live scope, progress, blockers and next actions. The [issue/release workflow](docs/issue-release-tracking.md) keeps detailed task status on GitHub and approved behavior in linked specifications/decision records. Historical milestone sections below retain their original records. Merged implementation is distinct from verified production release.
+
+## Next — v2.1 (not yet scoped)
+
+Carried over from v2.0: promoting visual snapshots and the `Browser Tests` check to blocking, iPhone landscape and foldable postures, fold or hinge behavior, pantry amounts, shopping list enhancements, per-route data loaders, Storybook, Android, desktop layouts, USDA price history on Shop cards ([#621](https://github.com/kchavez05/produce-price-tracker/issues/621)) and the first native iOS/iPadOS steps. Each needs its own approved scope before implementation.
+
+---
+
+## v2.0.0 — Mobile-first UI redesign
+
+Built and merged to `develop`; the release is being prepared under [#682](https://github.com/kchavez05/produce-price-tracker/issues/682). Device pass, production acceptance and publication are pending. See [release notes](docs/releases/v2.0.0.md) and [rollout plan](docs/releases/v2.0.0-rollout.md).
+
+**Goal:** Replace the single-dashboard homepage with three mobile-first workflow modules (Shop, Pantry, Plan) on a shared design system, as the first step toward the native apps, without changing pricing, scoring, sync, or account-ownership behavior. Targets iPhone and iPad first; desktop web is lowest priority.
+
+- **Discovery, mockups and design brief:** UI/UX audit, key flows, and clickable mockups reviewed and approved before any implementation (approved 2026-11-12). See the [specification](docs/specs/v2.0-ui-redesign.md).
+- **Foundations:** Design tokens (Tailwind v4 `@theme`), typography, spacing, dark mode, and shared UI primitives.
+- **UI test and accessibility infrastructure:** Component tests, browser smoke and visual checks, and automated accessibility checks, assigned to CI tiers. Deferred from earlier releases so tests are not written against screens being replaced.
+- **Dashboard decomposition:** Split the monolithic `MealPrepDashboard` into feature components with behavior-preserving tests.
+- **Screen-by-screen redesign and polish:** Dashboard, Virtual Pantry, account and sign-in, Data Explorer, legal and docs pages; WCAG AA pass, mobile responsiveness and performance budget.
+
+**Sequencing:** Starts after v1.6.2 and v1.7 so the sign-in flows ship on the current UI and are redesigned once. UI-only: the zero-key offline fallbacks and the sync and session-ownership boundaries stay unchanged. Native iOS/iPadOS follows as v2.x on the same tokens and module structure; public launch and later features stay on the later horizon below (see the linked wiki page for the native version numbers).
+
+---
 
 ## v1.7.0 — Sign-in AI and experimental speech entry
 
@@ -153,7 +175,7 @@ flowchart LR
 
 ---
 
-## Planned v1.7 — Sign in to Access AI Features
+## v1.7 — Sign in to Access AI Features (released November 16, 2026)
 
 **Build started:** [Release tracker #748](https://github.com/kchavez05/produce-price-tracker/issues/748), milestone v1.7.0, and the [implementation specification](docs/specs/v1.7-ai-access.md) track provider-independent work authorized November 14. [Readiness #730](https://github.com/kchavez05/produce-price-tracker/issues/730) retains scope/policy questions; [provider comparison #731](https://github.com/kchavez05/produce-price-tracker/issues/731) supports the owner’s November 16 provisional choice of GPT-6.1 Terra recipes and GPT-Transcribe → GPT-6 Luna speech, with full manual culinary review deferred. Launch ceilings are $5/account/day and $20 shared/month (UTC). Selected-adapter integration, account-specific bounds/retention and hosted/device/production acceptance remain release gates; paid access stays disabled pending verification. Speech-to-pantry is included by owner decision and tracked in #753.
 
@@ -166,21 +188,6 @@ flowchart LR
 - Plan for a future paid entitlement model, but leave billing, subscriptions, and a paywall out of v1.7.
 
 **Sequencing:** v1.6.1 now prioritizes pantry catalog expansion. Speech is committed to v1.7 under [#753](https://github.com/kchavez05/produce-price-tracker/issues/753) and its [capture/review specification](docs/specs/v1.7-speech-pantry.md), using the shared sign-in and usage controls. Barcode scanning remains separate v1.6.2 work. This roadmap entry does not expand the approved v1.6.0 scope.
-
----
-
-## Planned v2.0 — UI Redesign
-
-**Goal:** Replace the single-dashboard homepage with three mobile-first workflow modules (Shop, Pantry, Plan) on a shared design system, as the first step toward the native apps, without changing pricing, scoring, sync, or account-ownership behavior. Targets iPhone and iPad first; desktop web is lowest priority.
-
-- **Discovery, mockups and design brief:** UI/UX audit, key flows, and clickable mockups reviewed and approved before any implementation (approved 2026-11-12). See the [specification](docs/specs/v2.0-ui-redesign.md).
-- **Foundations:** Design tokens (Tailwind v4 `@theme`), typography, spacing, dark mode, and shared UI primitives.
-- **UI test and accessibility infrastructure:** Component tests, browser smoke and visual checks, and automated accessibility checks, assigned to CI tiers. Deferred from earlier releases so tests are not written against screens being replaced.
-- **Dashboard decomposition:** Split the monolithic `MealPrepDashboard` into feature components with behavior-preserving tests.
-- **Screen-by-screen redesign and polish:** Dashboard, Virtual Pantry, account and sign-in, Data Explorer, legal and docs pages; WCAG AA pass, mobile responsiveness and performance budget.
-- Pre-release builds (`v2.0.0-beta.N`) may be previewed on `develop` before the production release.
-
-**Sequencing:** Starts after v1.6.2 and v1.7 so the sign-in flows ship on the current UI and are redesigned once. UI-only: the zero-key offline fallbacks and the sync and session-ownership boundaries stay unchanged. Native iOS/iPadOS follows as v2.x on the same tokens and module structure; public launch and later features stay on the later horizon below (see the linked wiki page for the native version numbers).
 
 ---
 

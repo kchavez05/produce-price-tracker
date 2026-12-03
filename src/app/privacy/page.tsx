@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
         </Badge>
       )}
       title="Privacy Policy"
-      subtitle="Effective Date: October 19, 2026 • Last Updated: October 19, 2026 (v1.3.0)"
+      subtitle="Effective Date: October 19, 2026 • Last Updated: December 3, 2026 (v2.0.0)"
     >
       <DocSection title="1. Overview &amp; Our Privacy Pledge">
         <p>
@@ -114,6 +114,10 @@ export default function PrivacyPolicyPage() {
           PantryBot uses strictly necessary authentication session cookies configured with <InlineCode>HttpOnly</InlineCode>,{' '}
           <InlineCode>SameSite=Lax</InlineCode>, and <InlineCode>Secure</InlineCode> attributes to keep you signed in safely and defend against
           Cross-Site Scripting (XSS) and Cross-Site Request Forgery (CSRF). We do not use third-party advertising or cross-site tracking cookies.
+        </p>
+        <p>
+          One other first-party cookie, <InlineCode>pantrybot_last_module</InlineCode>, holds only the name of the tab you used last (Shop,
+          Pantry or Plan) so that PantryBot can reopen there. It lasts up to one year.
         </p>
       </DocSection>
 
