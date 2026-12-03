@@ -40,8 +40,8 @@ body {
 
 @media print {
   body {
-    background-color: #ffffff !important;
-    color: #000000 !important;
+    background-color: #ffffff !important; /* palette-ok: printed paper is black on white */
+    color: #000000 !important; /* palette-ok: printed paper is black on white */
   }
   .no-print {
     display: none !important;

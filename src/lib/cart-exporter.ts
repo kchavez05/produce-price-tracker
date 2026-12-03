@@ -85,7 +85,7 @@ export function buildStoreSearchUrl(
         label: 'Walmart Curbside Pickup',
         shortLabel: 'Walmart Pickup',
         url: `https://www.walmart.com/search?q=${encoded}&facet=fulfillment_method_in_store%3APickup`,
-        brandColor: '#0071DC',
+        brandColor: '#0071DC', // palette-ok: store brand color
       };
     case 'TARGET':
       return {
@@ -93,7 +93,7 @@ export function buildStoreSearchUrl(
         label: 'Target Drive Up',
         shortLabel: 'Target Drive Up',
         url: `https://www.target.com/s?searchTerm=${encoded}`,
-        brandColor: '#CC0000',
+        brandColor: '#CC0000', // palette-ok: store brand color
       };
     case 'KING_SOOPERS': {
       const bannerName = resolveStoreBanner('KING_SOOPERS', zipCode);
@@ -103,7 +103,7 @@ export function buildStoreSearchUrl(
         label: `${bannerName} Pickup`,
         shortLabel: `${bannerName} Pickup`,
         url: `${base}/search?query=${encoded}&searchType=default_search`,
-        brandColor: '#0055A5',
+        brandColor: '#0055A5', // palette-ok: store brand color
       };
     }
     case 'SAFEWAY': {
@@ -114,7 +114,7 @@ export function buildStoreSearchUrl(
         label: `${bannerName} DriveUp & Go`,
         shortLabel: `${bannerName} Pickup`,
         url: `${base}/shop/search-results.html?q=${encoded}`,
-        brandColor: '#E31837',
+        brandColor: '#E31837', // palette-ok: store brand color
       };
     }
     case 'SPROUTS':
@@ -123,7 +123,7 @@ export function buildStoreSearchUrl(
         label: 'Sprouts Curbside',
         shortLabel: 'Sprouts Shop',
         url: `https://shop.sprouts.com/search?search_term=${encoded}`,
-        brandColor: '#1E5631',
+        brandColor: '#1E5631', // palette-ok: store brand color
       };
     case 'ALDI':
       return {
@@ -131,7 +131,7 @@ export function buildStoreSearchUrl(
         label: 'ALDI Curbside',
         shortLabel: 'ALDI Curbside',
         url: `https://new.aldi.us/results?q=${encoded}`,
-        brandColor: '#0A2540',
+        brandColor: '#0A2540', // palette-ok: store brand color
       };
     case 'INSTACART':
     default:
@@ -140,7 +140,7 @@ export function buildStoreSearchUrl(
         label: 'Instacart Express',
         shortLabel: 'Instacart',
         url: `https://www.instacart.com/store/s?k=${encoded}`,
-        brandColor: '#003D29',
+        brandColor: '#003D29', // palette-ok: store brand color
       };
   }
 }

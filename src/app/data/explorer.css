@@ -4,13 +4,13 @@
   --line: var(--ds-border);
   --paper: var(--ds-bg);
   /* Chart series (the one set of colors the Explorer owns): lines, dots and legend. Light set; the dark sets follow the theme. */
-  --ex-s1: #16724e;
-  --ex-s2: #b56e26;
-  --ex-s3: #5779ae;
-  --ex-s4: #8f5ca0;
-  --ex-s5: #bb5065;
-  --ex-s6: #547d35;
-  --ex-s7: #3d8695;
+  --ex-s1: #16724e; /* palette-ok: Explorer chart series, light */
+  --ex-s2: #b56e26; /* palette-ok: Explorer chart series, light */
+  --ex-s3: #5779ae; /* palette-ok: Explorer chart series, light */
+  --ex-s4: #8f5ca0; /* palette-ok: Explorer chart series, light */
+  --ex-s5: #bb5065; /* palette-ok: Explorer chart series, light */
+  --ex-s6: #547d35; /* palette-ok: Explorer chart series, light */
+  --ex-s7: #3d8695; /* palette-ok: Explorer chart series, light */
   background: var(--paper);
   color: var(--ink);
   min-height: 90vh;
@@ -551,23 +551,23 @@ summary.ex-link {
 /* Dark chart series: lighter hues, each at least 3:1 on the dark card surface. The same set serves the system preference and the theme switch. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .explorer {
-    --ex-s1: #4ec38a;
-    --ex-s2: #e0a45e;
-    --ex-s3: #82a6e0;
-    --ex-s4: #c490d4;
-    --ex-s5: #ec8497;
-    --ex-s6: #93c36b;
-    --ex-s7: #6cc0d1;
+    --ex-s1: #4ec38a; /* palette-ok: Explorer chart series, dark */
+    --ex-s2: #e0a45e; /* palette-ok: Explorer chart series, dark */
+    --ex-s3: #82a6e0; /* palette-ok: Explorer chart series, dark */
+    --ex-s4: #c490d4; /* palette-ok: Explorer chart series, dark */
+    --ex-s5: #ec8497; /* palette-ok: Explorer chart series, dark */
+    --ex-s6: #93c36b; /* palette-ok: Explorer chart series, dark */
+    --ex-s7: #6cc0d1; /* palette-ok: Explorer chart series, dark */
   }
 }
 :root[data-theme='dark'] .explorer {
-  --ex-s1: #4ec38a;
-  --ex-s2: #e0a45e;
-  --ex-s3: #82a6e0;
-  --ex-s4: #c490d4;
-  --ex-s5: #ec8497;
-  --ex-s6: #93c36b;
-  --ex-s7: #6cc0d1;
+  --ex-s1: #4ec38a; /* palette-ok: Explorer chart series, dark */
+  --ex-s2: #e0a45e; /* palette-ok: Explorer chart series, dark */
+  --ex-s3: #82a6e0; /* palette-ok: Explorer chart series, dark */
+  --ex-s4: #c490d4; /* palette-ok: Explorer chart series, dark */
+  --ex-s5: #ec8497; /* palette-ok: Explorer chart series, dark */
+  --ex-s6: #93c36b; /* palette-ok: Explorer chart series, dark */
+  --ex-s7: #6cc0d1; /* palette-ok: Explorer chart series, dark */
 }
 
 /* The page sits on the token background in both themes (the root layout's body color is not token based yet). */

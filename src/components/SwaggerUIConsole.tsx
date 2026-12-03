@@ -232,18 +232,18 @@ export default function SwaggerUIConsole({
       <style jsx global>{`
         .pantrybot-swagger-ui .swagger-ui {
           font-family: inherit;
-          color: #1e293b;
+          color: #1e293b; /* palette-ok: Swagger UI override */
         }
         .pantrybot-swagger-ui .swagger-ui .info {
           margin: 16px 0 24px 0;
         }
         .pantrybot-swagger-ui .swagger-ui .info .title {
           font-size: 24px;
-          color: #0f172a;
+          color: #0f172a; /* palette-ok: Swagger UI override */
           font-weight: 700;
         }
         .pantrybot-swagger-ui .swagger-ui .info p {
-          color: #475569;
+          color: #475569; /* palette-ok: Swagger UI override */
           font-size: 14px;
           line-height: 1.6;
         }
@@ -258,32 +258,32 @@ export default function SwaggerUIConsole({
           padding: 8px 16px;
         }
         .pantrybot-swagger-ui .swagger-ui .opblock.opblock-get {
-          border-color: #93c5fd;
-          background: #eff6ff;
+          border-color: #93c5fd; /* palette-ok: Swagger UI override */
+          background: #eff6ff; /* palette-ok: Swagger UI override */
         }
         .pantrybot-swagger-ui .swagger-ui .opblock.opblock-post {
-          border-color: #a7f3d0;
-          background: #ecfdf5;
+          border-color: #a7f3d0; /* palette-ok: Swagger UI override */
+          background: #ecfdf5; /* palette-ok: Swagger UI override */
         }
         .pantrybot-swagger-ui .swagger-ui .opblock.opblock-patch {
-          border-color: #fde68a;
-          background: #fffbeb;
+          border-color: #fde68a; /* palette-ok: Swagger UI override */
+          background: #fffbeb; /* palette-ok: Swagger UI override */
         }
         .pantrybot-swagger-ui .swagger-ui .opblock.opblock-delete {
-          border-color: #fecaca;
-          background: #fef2f2;
+          border-color: #fecaca; /* palette-ok: Swagger UI override */
+          background: #fef2f2; /* palette-ok: Swagger UI override */
         }
         .pantrybot-swagger-ui .swagger-ui .btn.execute {
-          background-color: #047857;
-          border-color: #047857;
-          color: #ffffff;
+          background-color: #047857; /* palette-ok: Swagger UI override */
+          border-color: #047857; /* palette-ok: Swagger UI override */
+          color: #ffffff; /* palette-ok: Swagger UI override */
           border-radius: 8px;
           font-weight: 600;
           transition: background-color 0.15s ease;
         }
         .pantrybot-swagger-ui .swagger-ui .btn.execute:hover {
-          background-color: #065f46;
-          border-color: #065f46;
+          background-color: #065f46; /* palette-ok: Swagger UI override */
+          border-color: #065f46; /* palette-ok: Swagger UI override */
         }
         .pantrybot-swagger-ui .swagger-ui .btn.try-out__btn {
           border-radius: 6px;
@@ -292,7 +292,7 @@ export default function SwaggerUIConsole({
         .pantrybot-swagger-ui .swagger-ui select,
         .pantrybot-swagger-ui .swagger-ui input[type='text'] {
           border-radius: 6px;
-          border: 1px solid #cbd5e1;
+          border: 1px solid #cbd5e1; /* palette-ok: Swagger UI override */
           padding: 6px 10px;
         }
         .pantrybot-swagger-ui .swagger-ui .responses-inner {
@@ -300,12 +300,12 @@ export default function SwaggerUIConsole({
         }
         .pantrybot-swagger-ui .swagger-ui section.models {
           border-radius: 12px;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #e2e8f0; /* palette-ok: Swagger UI override */
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
         .pantrybot-swagger-ui .swagger-ui section.models h4 {
           font-weight: 700;
-          color: #0f172a;
+          color: #0f172a; /* palette-ok: Swagger UI override */
         }
       `}</style>
     </div>
