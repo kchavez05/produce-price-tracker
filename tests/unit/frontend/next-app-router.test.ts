@@ -7,13 +7,18 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 
-const nav = vi.hoisted(() => ({ pathname: '/plan', push: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname, useRouter: () => ({ push: nav.push }) }));
-import { NextAppRouter, useAppRouter, type AppRouter } from '@/modules/shell/app-router';
+const nav = vi.hoisted(() => {
+  const push = vi.fn();
+  const prefetch = vi.fn();
+  // One object, as the real useRouter returns: an effect that depends on the router must not rerun on every render.
+  return { pathname: '/plan', push, prefetch, router: { push, prefetch } };
+});
+vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname, useRouter: () => nav.router }));
+import { NextAppRouter, useAppRouter, WARM_INTERVAL_MS, type AppRouter } from '@/modules/shell/app-router';
 
 let root: Root | undefined;
 let container: HTMLDivElement | undefined;
-afterEach(() => { if (root) act(() => root!.unmount()); container?.remove(); root = undefined; container = undefined; nav.push.mockReset(); nav.pathname = '/plan'; });
+afterEach(() => { if (root) act(() => root!.unmount()); container?.remove(); root = undefined; container = undefined; nav.push.mockReset(); nav.prefetch.mockReset(); nav.pathname = '/plan'; vi.useRealTimers(); vi.restoreAllMocks(); });
 
 let seen: AppRouter;
 function Probe() { seen = useAppRouter(); return null; }
@@ -39,10 +44,65 @@ describe('NextAppRouter', () => {
   });
 });
 
+describe('NextAppRouter keeps the module pages warm (#896)', () => {
+  const warmed = ['/shop', '/pantry', '/plan', '/settings'];
+  const calls = () => nav.prefetch.mock.calls.map(([path, options]) => `${path} ${options.kind}`);
+  const full = warmed.map((path) => `${path} full`);
+  function render() { act(() => root!.render(createElement(NextAppRouter, null, createElement(Probe)))); }
+  function mount() { container = document.createElement('div'); root = createRoot(container); render(); }
+  const visibility = (state: DocumentVisibilityState) => vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+
+  it('fully prefetches the tabs and Settings on mount and after each switch', () => {
+    mount();
+    expect(calls()).toEqual(full);
+    nav.prefetch.mockClear();
+    render();
+    expect(calls()).toEqual([]);
+    nav.pathname = '/pantry';
+    render();
+    expect(calls()).toEqual(full);
+  });
+
+  it('asks again each interval and on return to the foreground, never while hidden', () => {
+    vi.useFakeTimers();
+    mount();
+    nav.prefetch.mockClear();
+    act(() => { vi.advanceTimersByTime(WARM_INTERVAL_MS); });
+    expect(calls()).toEqual(full);
+    nav.prefetch.mockClear();
+    const state = visibility('hidden');
+    act(() => { vi.advanceTimersByTime(WARM_INTERVAL_MS); document.dispatchEvent(new Event('visibilitychange')); });
+    expect(calls()).toEqual([]);
+    state.mockReturnValue('visible');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(calls()).toEqual(full);
+  });
+
+  it('does not prefetch while offline, and asks again when the connection returns', () => {
+    vi.useFakeTimers();
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    mount();
+    act(() => { vi.advanceTimersByTime(WARM_INTERVAL_MS); document.dispatchEvent(new Event('visibilitychange')); });
+    expect(calls()).toEqual([]);
+    online.mockReturnValue(true);
+    act(() => { window.dispatchEvent(new Event('online')); });
+    expect(calls()).toEqual(full);
+  });
+
+  it('stops when it unmounts', () => {
+    vi.useFakeTimers();
+    mount();
+    act(() => root!.unmount());
+    root = undefined;
+    nav.prefetch.mockClear();
+    act(() => { vi.advanceTimersByTime(WARM_INTERVAL_MS); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('online')); });
+    expect(calls()).toEqual([]);
+  });
+});
+
 describe('useAppRouter outside a provider', () => {
   it('fails with a clear message', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => renderToString(createElement(Probe))).toThrow('useAppRouter must be used inside an AppRouterProvider');
-    vi.restoreAllMocks();
   });
 });
