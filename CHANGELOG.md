@@ -5,6 +5,34 @@ All notable changes to **PantryBot** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-03
+
+Release preparation under [#714](https://github.com/kchavez05/produce-price-tracker/issues/714) and [#682](https://github.com/kchavez05/produce-price-tracker/issues/682); device pass, production acceptance and publication are still pending. See [release notes](docs/releases/v2.0.0.md) and [rollout plan](docs/releases/v2.0.0-rollout.md).
+
+### Added
+- Shop, Pantry and Plan as separate screens with their own URLs, a tab bar, icon rail or sidebar, and detail pages for deals, ingredients and dishes (#701/#710).
+- Account and Settings page, first-run setup, light and dark themes with a System, Light or Dark choice, and PNG home-screen icons (#710).
+- Design tokens and UI primitives; component, browser, accessibility, audit, performance and visual test tiers (#685/#694/#714).
+- Blocking gates for bundle size, unmarked hex colors, axe (WCAG 2.0 to 2.2 A/AA) and the layout audit (#714).
+
+### Changed
+- The single dashboard is replaced by the redesigned interface; ZIP code and stores move to Settings. `/` redirects to the last-used tab.
+- Data Explorer, legal and API docs pages follow the same design.
+- No API route changes and no database migration. The Freezer API remains retired since 1.6.3.
+- The privacy page describes the cookie that remembers the last-used tab.
+
+### Fixed
+- Apply a guest's saved ZIP code prices when they arrive after the pantry loads (#780), and ignore late answers for an earlier ZIP code (#851).
+- Save cleared profile filters to the cloud (#807) and run a store toggle's save and refresh once (#808).
+- Touch targets, reduced motion, 320 px layout and Data Explorer layout shift (#868–#872).
+- Show a failed recipe save on Dish Detail and clear it on retry, keep the Pantry search and filter and the dismissed Plan hint across detail pages, and keep the Data Explorer's reload link in the Tab order (#892).
+
+### Security
+- Update `ws` to 8.23.1 and the lint tooling's `minimatch` and `cross-spawn` (#888).
+
+### Verification limits
+- The redesigned screens have not had the real-device, VoiceOver, zoom, motion, print or felt-performance pass; it runs once on the release candidate. Browser tests are keyless and WebKit in CI is not Safari. Data Explorer inputs and selects stay 40 px high.
+
 ## [1.7.0] - 2026-11-16
 
 Release preparation and production/publication receipts: [#748](https://github.com/kchavez05/produce-price-tracker/issues/748), [#750](https://github.com/kchavez05/produce-price-tracker/issues/750). See [release notes](docs/releases/v1.7.0.md); a Preview build is not production acceptance.

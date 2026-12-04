@@ -2,10 +2,12 @@
 import { requiresExactOffer } from '@/lib/pantry/exact-offer';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ChevronLeft } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ALL_STORE_CHAINS } from '@/data/store-registry';
 import type { explorerCatalog } from '@/lib/explorer/catalog';
 import type { DataRow, ExplorerData, HistoryPoint } from '@/lib/explorer/types';
+import CompactFilters from './ExplorerFilters';
 import PriceHistory, { money } from './PriceHistory';
 import { calculateValueScore } from '@/lib/value-score';
 import type { scoreInputs } from '@/lib/explorer/derive';
@@ -40,6 +42,18 @@ const TABS = [
   ['raw', 'Raw data'],
   ['sources', 'Sources & coverage'],
 ];
+/** `reserved` is the invisible copy that only holds the notice's height while loading: its link stays out of the Tab order. */
+function DemoNoticeText({ reloadHref, reserved = false }: { reloadHref: string; reserved?: boolean }) {
+  return (
+    <>
+      <span className="ex-badge demo">Demonstration</span> Deterministic example store prices. USDA reports and verified observations are
+      unavailable in this mode.{' '}
+      <Link className="ex-link" href={reloadHref || '/data'} tabIndex={reserved ? -1 : undefined}>
+        Reload configured data
+      </Link>
+    </>
+  );
+}
 function useResource<T>(url: string | null) {
   const [state, setState] = useState<{
     url: string | null;
@@ -82,9 +96,12 @@ function useResource<T>(url: string | null) {
 export default function DataExplorer({
   catalog,
   today,
+  demoLikely = false,
 }: {
   catalog: Catalog;
   today: string;
+  /** The page expects the demonstration data (no market client, or ?mode=demo): reserve its notice while loading. */
+  demoLikely?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -221,15 +238,13 @@ export default function DataExplorer({
     <main className="explorer">
       <header className="ex-top">
         <div className="ex-shell">
-          <Link href="/" className="ex-brand">
-            ◒ PantryBot{' '}
-            <span style={{ fontWeight: 400, color: '#7c8d80' }}>
-              {' '}
-              / Data lab
-            </span>
+          <Link href="/settings" className="ex-back">
+            <ChevronLeft aria-hidden="true" size={20} />
+            <span>Back</span>
           </Link>
+          <p className="ex-title">Data Explorer</p>
           <Link href="/" className="ex-note">
-            ← Back to meal planning
+            Back to meal planning
           </Link>
         </div>
       </header>
@@ -253,6 +268,15 @@ export default function DataExplorer({
             Transparent rules → value scores
           </div>
         </div>
+        <CompactFilters
+          catalog={catalog}
+          ingredient={ingredient}
+          ingredientName={selected.name}
+          values={{ zip, start, end, stores: params.get('stores') || '' }}
+          today={today}
+          onApply={(values) => navigate({ zip: values.zip, start: values.start, end: values.end, stores: values.stores })}
+          onIngredient={(id) => navigate({ ingredient: id, version: '', variety: '' })}
+        />
         <div className="ex-filters">
           <label className="ex-ingredient">
             Ingredient
@@ -355,18 +379,19 @@ export default function DataExplorer({
         </nav>
         {history.data?.mode === 'demo' || score.data?.mode === 'demo' ? (
           <div className="ex-notice">
-            <span className="ex-badge demo">Demonstration</span> Deterministic
-            example store prices. USDA reports and verified observations are
-            unavailable in this mode.{' '}
-            <Link
-              className="ex-link"
-              href={href({ mode: params.get('mode') === 'demo' ? '' : 'demo' })}
-            >
-              Reload configured data
-            </Link>
+            <DemoNoticeText reloadHref={href({ mode: params.get('mode') === 'demo' ? '' : 'demo' })} />
           </div>
         ) : null}
-        {loading ? (
+        {loading && demoLikely && !history.data && !score.data ? (
+          // M5-5d: an invisible copy of the notice holds its exact height, so the heading and chart below do not jump down
+          // when the answer arrives. The visible words are the loading status.
+          <div className="ex-notice ex-reserve" role="status">
+            <span className="ex-reserve-text" aria-hidden="true">
+              <DemoNoticeText reloadHref="" reserved />
+            </span>
+            <span className="ex-note ex-reserve-loading">Loading stored observations…</span>
+          </div>
+        ) : loading ? (
           <p className="ex-note" role="status">
             Loading stored observations…
           </p>
@@ -762,6 +787,11 @@ export default function DataExplorer({
             </Link>
           </div>
         ) : null}
+        {loading && ['history', 'raw', 'score'].includes(tab) ? (
+          // M5-5d: the data views are far taller than their loading state. A screen of height here keeps the fine print and the footer
+          // below the fold until the data arrives, so they are not pushed down in view.
+          <div className="ex-loading-space" aria-hidden="true" />
+        ) : null}
         <div className="ex-fineprint">
           Explore stored advertisements, not guaranteed shelf prices. Coupons,
           membership, package size, and local availability matter. Source
@@ -1020,7 +1050,7 @@ function ScorePanel({
           <span className="ex-eyebrow">Value score</span>
           <p className="ex-score" style={{ margin: '22px 0' }}>
             {trace.valueScore}
-            <span style={{ fontSize: 22, letterSpacing: 0, color: '#6b7a70' }}>
+            <span style={{ fontSize: 22, letterSpacing: 0, color: 'var(--ds-muted)' }}>
               {' '}
               / 100
             </span>

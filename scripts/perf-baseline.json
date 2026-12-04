@@ -1,0 +1,23 @@
+{
+  "measuredOn": "develop at dbf77e6 (M4 complete; src unchanged through 39fbfc0), keyless next build, gzip, kB = 1000 bytes",
+  "routes": {
+    "/": 103.4,
+    "/api-docs": 103.4,
+    "/data": 130.4,
+    "/design": 116.2,
+    "/docs": 118.7,
+    "/pantry": 152.4,
+    "/pantry/item/[id]": 152.4,
+    "/plan": 158.4,
+    "/plan/dish/[id]": 158.4,
+    "/privacy": 110.1,
+    "/settings": 117.3,
+    "/shop": 156.4,
+    "/shop/deal/[id]": 156.4,
+    "/terms": 110.1,
+    "/welcome": 112.4
+  },
+  "sharedKb": 103.2,
+  "middlewareKb": 95.2,
+  "cssKb": 37.9
+}

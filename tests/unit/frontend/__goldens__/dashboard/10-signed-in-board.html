@@ -1,0 +1,651 @@
+<div class="min-h-screen bg-bg text-ink medium:flex">
+<div class="no-print sticky top-0 hidden h-screen shrink-0 self-start medium:block wide:hidden">
+<nav aria-label="Primary" class="w-20 border-r border-border bg-surface p-2 h-full">
+<ul class="flex flex-col gap-1">
+<li>
+<a href="/shop" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" aria-current="page">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag size-5" aria-hidden="true">
+<path d="M16 10a4 4 0 0 1-8 0">
+</path>
+<path d="M3.103 6.034h17.794">
+</path>
+<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z">
+</path>
+</svg>
+</span>
+<span>Shop</span>
+</a>
+</li>
+<li>
+<a href="/pantry" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refrigerator size-5" aria-hidden="true">
+<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z">
+</path>
+<path d="M5 10h14">
+</path>
+<path d="M15 7v6">
+</path>
+</svg>
+</span>
+<span>Pantry</span>
+<span class="text-xs font-normal">(0)</span>
+</a>
+</li>
+<li>
+<a href="/plan" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span>Plan</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="no-print sticky top-0 hidden h-screen shrink-0 self-start wide:block">
+<div class="flex w-60 flex-col gap-2 border-r border-border bg-surface p-3 h-full">
+<nav aria-label="Primary">
+<ul class="flex flex-col gap-1">
+<li>
+<a href="/shop" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-row justify-start gap-3 text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" aria-current="page">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag size-5" aria-hidden="true">
+<path d="M16 10a4 4 0 0 1-8 0">
+</path>
+<path d="M3.103 6.034h17.794">
+</path>
+<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z">
+</path>
+</svg>
+</span>
+<span>Shop</span>
+</a>
+</li>
+<li>
+<a href="/pantry" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-row justify-start gap-3 text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refrigerator size-5" aria-hidden="true">
+<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z">
+</path>
+<path d="M5 10h14">
+</path>
+<path d="M15 7v6">
+</path>
+</svg>
+</span>
+<span>Pantry</span>
+<span class="text-xs font-normal">(0)</span>
+</a>
+</li>
+<li>
+<a href="/plan" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-row justify-start gap-3 text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span>Plan</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="min-w-0 flex-1 pb-24 medium:pb-8">
+<header class="sticky top-0 z-30 border-b border-border bg-surface/95 pt-[env(safe-area-inset-top)] backdrop-blur-md no-print">
+<div class="mx-auto max-w-6xl px-4 py-2">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-accent text-on-accent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span class="text-lg font-bold tracking-tight text-ink">PantryBot</span>
+</div>
+<div class="relative">
+<a href="/settings" class="inline-flex size-touch items-center justify-center rounded-pill border border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-chip text-ink" title="Account and settings. Signed in as Alice ()" aria-label="Account and settings" aria-describedby="account-sync-status">
+<span aria-hidden="true" class="text-sm font-bold">A</span>
+</a>
+<span id="account-sync-status" class="sr-only">Signed in. Your changes are synced.</span>
+<span aria-hidden="true" data-sync-status="SYNCED" class="pointer-events-none absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-surface bg-save">
+</span>
+</div>
+</div>
+</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 pt-3">
+<h1 class="sr-only">Shop</h1>
+<div class="no-print">
+</div>
+<div class="pt-4">
+<div aria-busy="false" class="transition-opacity">
+<div class="wide:flex wide:items-start wide:gap-6">
+<div class="min-w-0 wide:w-[380px] wide:shrink-0">
+<section aria-label="Prices" class="no-print mb-3 space-y-0.5">
+<div class="flex items-center justify-between gap-3 text-sm">
+<p class="min-w-0 text-muted">Mead / Longmont, CO · 6 stores</p>
+<a href="/settings" class="inline-flex min-h-touch shrink-0 items-center text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Change in Settings</a>
+</div>
+<div class="flex items-center justify-between gap-3 text-sm">
+<p class="min-w-0 text-muted">Ad cycle Wed, Nov 11 – Tue, Nov 17, 2026 · updated 5:00 AM MT · some prices are estimates</p>
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent">Details</button>
+</div>
+</section>
+<div class="no-print mb-4 flex flex-wrap items-center gap-2">
+<div class="min-w-[14rem] flex-1">
+<nav aria-label="Shop views" class="no-print">
+<ul class="flex gap-1 rounded-control bg-chip p-1">
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch items-center justify-center rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-surface text-ink shadow-card" aria-current="page">Deals</a>
+</li>
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch items-center justify-center rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus text-muted">Trip<span class="ml-1.5 rounded-pill bg-chip px-1.5 text-xs font-bold text-ink">22</span>
+</a>
+</li>
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch items-center justify-center rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus text-muted">Radar</a>
+</li>
+</ul>
+</nav>
+</div>
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-surface text-ink border border-border-strong shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sliders-horizontal size-4" aria-hidden="true">
+<path d="M10 5H3">
+</path>
+<path d="M12 19H3">
+</path>
+<path d="M14 3v4">
+</path>
+<path d="M16 17v4">
+</path>
+<path d="M21 12h-9">
+</path>
+<path d="M21 19h-5">
+</path>
+<path d="M21 5h-7">
+</path>
+<path d="M8 10v4">
+</path>
+<path d="M8 12H3">
+</path>
+</svg>
+<span>Filters</span>
+</button>
+</div>
+<div class="space-y-4">
+<div role="group" aria-label="Category" class="no-print -mx-4 flex gap-2 overflow-x-auto px-4">
+<button type="button" aria-pressed="true" class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control px-3 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent shrink-0">All</button>
+<button type="button" aria-pressed="false" class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control px-3 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-chip text-ink shrink-0">Meat</button>
+<button type="button" aria-pressed="false" class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control px-3 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-chip text-ink shrink-0">Produce</button>
+<button type="button" aria-pressed="false" class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control px-3 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-chip text-ink shrink-0">Dairy</button>
+</div>
+<h2 class="sr-only">Deals</h2>
+<div class="grid gap-3 sm:grid-cols-2 wide:grid-cols-1">
+<article aria-label="Bone-In Chicken Thighs / Drumsticks" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-50% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/chicken-thighs-bone-in" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Bone-In Chicken Thighs / Drumsticks</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$0.99</span>
+<span class="text-sm text-muted">/lb · was $1.99</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $0.99/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 28%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Russet or Yukon Gold Potatoes (5 lb Bag)" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-60% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/potatoes-russet-gold" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Russet or Yukon Gold Potatoes (5 lb Bag)</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$0.40</span>
+<span class="text-sm text-muted">/lb · was $0.99</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $1.99/5 lb bag (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 44%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Pork Shoulder Roast (Boston Butt / Carnitas Cut)" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-57% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/pork-shoulder-butt" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Pork Shoulder Roast (Boston Butt / Carnitas Cut)</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$1.49</span>
+<span class="text-sm text-muted">/lb · was $3.49</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $1.49/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 35%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Yellow or White Cooking Onions" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-53% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/yellow-white-onions" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Yellow or White Cooking Onions</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$0.60</span>
+<span class="text-sm text-muted">/lb · was $1.29</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $1.79/3 lb bag (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 29%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Boneless Pork Loin / Center Cut Chops" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-55% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/pork-loin-roast-chops" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Boneless Pork Loin / Center Cut Chops</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$1.79</span>
+<span class="text-sm text-muted">/lb · was $3.99</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $1.79/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 21%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Butternut, Acorn, or Spaghetti Squash" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(227, 24, 55); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">Safeway</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-53% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/butternut-acorn-squash" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Butternut, Acorn, or Spaghetti Squash</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$0.79</span>
+<span class="text-sm text-muted">/lb · was $1.69</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $0.79/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 31%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Poblano, Anaheim, or Jalapeño Peppers" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-57% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/poblano-anaheim-peppers" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Poblano, Anaheim, or Jalapeño Peppers</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$0.99</span>
+<span class="text-sm text-muted">/lb · was $2.29</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $0.99/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 45%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Roma or Vine-Ripened Tomatoes (or Tomatillos)" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-57% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/tomatoes-roma-vine" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Roma or Vine-Ripened Tomatoes (or Tomatillos)</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$0.99</span>
+<span class="text-sm text-muted">/lb · was $2.29</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $0.99/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 38%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Honeycrisp, Gala, or Fuji Apples" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-68% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/apples-honeycrisp-gala" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Honeycrisp, Gala, or Fuji Apples</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$0.97</span>
+<span class="text-sm text-muted">/lb · was $2.99</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $0.97/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 49%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Cottage Cheese or Sour Cream (16–24 oz Tub)" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(0, 85, 165); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">King Soopers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-47% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/cottage-cheese-sour-cream" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Cottage Cheese or Sour Cream (16–24 oz Tub)</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$1.49</span>
+<span class="text-sm text-muted">/lb · was $2.79</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $1.49/16 oz (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 29%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Boneless Skinless Chicken Thighs" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(227, 24, 55); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">Safeway</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-51% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/chicken-thighs-boneless" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Boneless Skinless Chicken Thighs</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$1.97</span>
+<span class="text-sm text-muted">/lb · was $3.99</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $1.97/lb (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 32%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+<article aria-label="Grade A Large Eggs (1 Dozen)" class="rounded-card bg-surface text-ink shadow-card p-4 flex flex-col gap-2 ">
+<div class="flex items-center justify-between gap-2">
+<span style="background-color: rgb(227, 24, 55); color: rgb(255, 255, 255);" class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold shadow-xs">Safeway</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">-50% off</span>
+</div>
+<h3 class="text-base font-bold text-ink">
+<a href="/shop/deal/large-eggs-dozen" class="flex min-h-touch items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Grade A Large Eggs (1 Dozen)</a>
+</h3>
+<p class="flex flex-wrap items-baseline gap-x-1.5">
+<span class="text-2xl font-extrabold text-ink">$1.99</span>
+<span class="text-sm text-muted">/doz · was $3.99</span>
+</p>
+<p class="text-sm text-muted">Historical estimate: $1.99/doz (verify with store)</p>
+<p class="text-sm font-semibold text-save">Beats Sam's Club bulk by 23%</p>
+<div class="mt-1 space-y-2">
+<div class="flex items-center gap-2">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-accent text-on-accent flex-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pin size-4" aria-hidden="true">
+<path d="M12 17v5">
+</path>
+<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z">
+</path>
+</svg>
+<span>Pin to Prep</span>
+</button>
+<button aria-pressed="false" type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent text-muted">
+<span>Have it</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+<p class="mt-3 text-center text-sm text-muted">Showing 12 of 33 deals</p>
+<div class="mt-1 flex justify-center">
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-surface text-ink border border-border-strong">Show 12 more</button>
+</div>
+</div>
+</div>
+<section aria-label="Deal detail" class="min-w-0 wide:sticky wide:top-20 wide:flex-1 hidden wide:block">
+<p class="rounded-card bg-chip p-6 text-center text-sm text-muted">Choose a deal to see its price history and how the stores compare.</p>
+</section>
+</div>
+</div>
+</div>
+</main>
+</div>
+<div class="no-print fixed inset-x-0 bottom-0 z-40 medium:hidden">
+<nav aria-label="Primary" class="border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+<ul class="flex flex-row justify-around">
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" aria-current="page">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag size-5" aria-hidden="true">
+<path d="M16 10a4 4 0 0 1-8 0">
+</path>
+<path d="M3.103 6.034h17.794">
+</path>
+<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z">
+</path>
+</svg>
+</span>
+<span>Shop</span>
+</a>
+</li>
+<li class="flex-1">
+<a href="/pantry" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refrigerator size-5" aria-hidden="true">
+<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z">
+</path>
+<path d="M5 10h14">
+</path>
+<path d="M15 7v6">
+</path>
+</svg>
+</span>
+<span>Pantry</span>
+<span class="text-xs font-normal">(0)</span>
+</a>
+</li>
+<li class="flex-1">
+<a href="/plan" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span>Plan</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>

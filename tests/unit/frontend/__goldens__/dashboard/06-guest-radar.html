@@ -1,0 +1,395 @@
+<div class="min-h-screen bg-bg text-ink medium:flex">
+<div class="no-print sticky top-0 hidden h-screen shrink-0 self-start medium:block wide:hidden">
+<nav aria-label="Primary" class="w-20 border-r border-border bg-surface p-2 h-full">
+<ul class="flex flex-col gap-1">
+<li>
+<a href="/shop" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" aria-current="page">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag size-5" aria-hidden="true">
+<path d="M16 10a4 4 0 0 1-8 0">
+</path>
+<path d="M3.103 6.034h17.794">
+</path>
+<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z">
+</path>
+</svg>
+</span>
+<span>Shop</span>
+</a>
+</li>
+<li>
+<a href="/pantry" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refrigerator size-5" aria-hidden="true">
+<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z">
+</path>
+<path d="M5 10h14">
+</path>
+<path d="M15 7v6">
+</path>
+</svg>
+</span>
+<span>Pantry</span>
+<span class="text-xs font-normal">(0)</span>
+</a>
+</li>
+<li>
+<a href="/plan" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span>Plan</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="no-print sticky top-0 hidden h-screen shrink-0 self-start wide:block">
+<div class="flex w-60 flex-col gap-2 border-r border-border bg-surface p-3 h-full">
+<nav aria-label="Primary">
+<ul class="flex flex-col gap-1">
+<li>
+<a href="/shop" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-row justify-start gap-3 text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" aria-current="page">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag size-5" aria-hidden="true">
+<path d="M16 10a4 4 0 0 1-8 0">
+</path>
+<path d="M3.103 6.034h17.794">
+</path>
+<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z">
+</path>
+</svg>
+</span>
+<span>Shop</span>
+</a>
+</li>
+<li>
+<a href="/pantry" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-row justify-start gap-3 text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refrigerator size-5" aria-hidden="true">
+<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z">
+</path>
+<path d="M5 10h14">
+</path>
+<path d="M15 7v6">
+</path>
+</svg>
+</span>
+<span>Pantry</span>
+<span class="text-xs font-normal">(0)</span>
+</a>
+</li>
+<li>
+<a href="/plan" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-row justify-start gap-3 text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span>Plan</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="min-w-0 flex-1 pb-24 medium:pb-8">
+<header class="sticky top-0 z-30 border-b border-border bg-surface/95 pt-[env(safe-area-inset-top)] backdrop-blur-md no-print">
+<div class="mx-auto max-w-6xl px-4 py-2">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-accent text-on-accent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span class="text-lg font-bold tracking-tight text-ink">PantryBot</span>
+</div>
+<div class="relative">
+<a href="/settings" class="inline-flex size-touch items-center justify-center rounded-pill border border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-chip text-ink" title="Account and settings. Sign in with Google or Apple to sync across devices." aria-label="Account and settings">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-in size-5" aria-hidden="true">
+<path d="m10 17 5-5-5-5">
+</path>
+<path d="M15 12H3">
+</path>
+<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4">
+</path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 pt-3">
+<h1 class="sr-only">Shop</h1>
+<div class="no-print">
+</div>
+<div class="pt-4">
+<div aria-busy="false" class="transition-opacity">
+<div>
+<div class="">
+<section aria-label="Prices" class="no-print mb-3 space-y-0.5">
+<div class="flex items-center justify-between gap-3 text-sm">
+<p class="min-w-0 text-muted">Mead / Longmont, CO · 6 stores</p>
+<a href="/settings" class="inline-flex min-h-touch shrink-0 items-center text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Change in Settings</a>
+</div>
+<div class="flex items-center justify-between gap-3 text-sm">
+<p class="min-w-0 text-muted">Ad cycle Wed, Nov 11 – Tue, Nov 17, 2026 · updated 5:00 AM MT · some prices are estimates</p>
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent">Details</button>
+</div>
+</section>
+<div class="no-print mb-4 flex flex-wrap items-center gap-2">
+<div class="min-w-[14rem] flex-1">
+<nav aria-label="Shop views" class="no-print">
+<ul class="flex gap-1 rounded-control bg-chip p-1">
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch items-center justify-center rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus text-muted">Deals</a>
+</li>
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch items-center justify-center rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus text-muted">Trip<span class="ml-1.5 rounded-pill bg-chip px-1.5 text-xs font-bold text-ink">22</span>
+</a>
+</li>
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch items-center justify-center rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-surface text-ink shadow-card" aria-current="page">Radar</a>
+</li>
+</ul>
+</nav>
+</div>
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-surface text-ink border border-border-strong shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sliders-horizontal size-4" aria-hidden="true">
+<path d="M10 5H3">
+</path>
+<path d="M12 19H3">
+</path>
+<path d="M14 3v4">
+</path>
+<path d="M16 17v4">
+</path>
+<path d="M21 12h-9">
+</path>
+<path d="M21 19h-5">
+</path>
+<path d="M21 5h-7">
+</path>
+<path d="M8 10v4">
+</path>
+<path d="M8 12H3">
+</path>
+</svg>
+<span>Filters</span>
+</button>
+</div>
+<div class="space-y-4 wide:grid wide:grid-cols-[380px_minmax(0,1fr)] wide:items-start wide:gap-6 wide:space-y-0">
+<div class="space-y-4">
+<section aria-labelledby="radar-stock-up" class="space-y-2">
+<h2 id="radar-stock-up" class="text-sm font-bold uppercase tracking-wide text-muted">Stock-Up Alerts</h2>
+<p class="text-sm text-muted">No stock-up lows this week.</p>
+<div class="grid gap-3 sm:grid-cols-2 wide:grid-cols-1">
+</div>
+</section>
+<section aria-labelledby="radar-hold-off" class="space-y-2">
+<h2 id="radar-hold-off" class="text-sm font-bold uppercase tracking-wide text-muted">Hold Off</h2>
+<p class="text-sm text-muted">Nothing is at a cycle peak this week.</p>
+<div class="grid gap-3 sm:grid-cols-2 wide:grid-cols-1">
+</div>
+</section>
+<section aria-labelledby="radar-club" class="space-y-2 wide:hidden">
+<h2 id="radar-club" class="text-sm font-bold uppercase tracking-wide text-muted">Club vs. Store</h2>
+<div class="rounded-card bg-surface text-ink shadow-card">
+<ul class="divide-y divide-border">
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Bone-In Chicken Thighs / Drumsticks</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 28% ($0.39/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $0.99/lb · Costco $1.49/lb · Sam's $1.38/lb</p>
+<p class="text-xs text-muted">Costco: Kirkland Saddle Pack (~6 lb) • Sam's Club: Member's Mark Value Pack (~5.5 lb)</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Russet or Yukon Gold Potatoes (5 lb Bag)</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 44% ($0.32/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $0.40/lb · Costco $0.75/lb · Sam's $0.72/lb</p>
+<p class="text-xs text-muted">Costco: 15 lb Bulk Russet / 10 lb Yukon Bag • Sam's Club: 10 lb Bulk Russet Potato Sack</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Pork Shoulder Roast (Boston Butt / Carnitas Cut)</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 35% ($0.79/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $1.49/lb · Costco $2.49/lb · Sam's $2.28/lb</p>
+<p class="text-xs text-muted">Costco: Kirkland Swift Twin-Pack (~15 lb) • Sam's Club: Twin-Pack Boston Butt (~14 lb)</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Yellow or White Cooking Onions</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 29% ($0.25/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $0.60/lb · Costco $0.89/lb · Sam's $0.85/lb</p>
+<p class="text-xs text-muted">Costco: 10 lb Mesh Sack Yellow Onions • Sam's Club: 8 lb Bag Sweet/Yellow Onions</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Boneless Pork Loin / Center Cut Chops</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 21% ($0.49/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $1.79/lb · Costco $2.39/lb · Sam's $2.28/lb</p>
+<p class="text-xs text-muted">Costco: Whole Vacuum-Sealed Pork Loin (~9 lb) • Sam's Club: Whole Boneless Pork Loin (~8.5 lb)</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Butternut, Acorn, or Spaghetti Squash</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 31% ($0.36/lb cheaper)</span>
+</div>
+<p class="text-muted">Safeway $0.79/lb · Costco $1.19/lb · Sam's $1.15/lb</p>
+<p class="text-xs text-muted">Costco: Twin-Pack Whole Butternut (~5 lb) • Sam's Club: 2-Count Winter Squash Pack</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Poblano, Anaheim, or Jalapeño Peppers</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 45% ($0.80/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $0.99/lb · Costco $1.89/lb · Sam's $1.79/lb</p>
+<p class="text-xs text-muted">Costco: 2 lb Roasting Chile Clamshell • Sam's Club: 2 lb Poblano / Jalapeño Bag</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Roma or Vine-Ripened Tomatoes (or Tomatillos)</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 38% ($0.60/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $0.99/lb · Costco $1.69/lb · Sam's $1.59/lb</p>
+<p class="text-xs text-muted">Costco: 3.5 lb Tomatoes on the Vine / Roma Pack • Sam's Club: 3 lb Roma Tomato Clamshell</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Honeycrisp, Gala, or Fuji Apples</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 49% ($0.92/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $0.97/lb · Costco $1.99/lb · Sam's $1.89/lb</p>
+<p class="text-xs text-muted">Costco: 5.5 lb Clamshell Gala/Honeycrisp • Sam's Club: 5 lb Bag Apples</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Cottage Cheese or Sour Cream (16–24 oz Tub)</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 29% ($0.60/lb cheaper)</span>
+</div>
+<p class="text-muted">King Soopers $1.49/lb · Costco $2.19/lb · Sam's $2.09/lb</p>
+<p class="text-xs text-muted">Costco: 3 lb (48 oz) Daisy / Knudsen Tub • Sam's Club: 3 lb (48 oz) Cultured Dairy Tub</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Boneless Skinless Chicken Thighs</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 32% ($0.91/lb cheaper)</span>
+</div>
+<p class="text-muted">Safeway $1.97/lb · Costco $2.99/lb · Sam's $2.88/lb</p>
+<p class="text-xs text-muted">Costco: Kirkland Vacuum Saddle Pack (~6.5 lb) • Sam's Club: Member's Mark Family Tray (~5.5 lb)</p>
+</li>
+<li class="space-y-0.5 px-4 py-3 text-sm">
+<div class="flex items-baseline justify-between gap-3">
+<span class="font-semibold text-ink">Grade A Large Eggs (1 Dozen)</span>
+<span class="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-semibold bg-save-bg text-save">Beats Sam's Club Bulk by 23% ($0.59/doz cheaper)</span>
+</div>
+<p class="text-muted">Safeway $1.99/doz · Costco $2.69/doz · Sam's $2.58/doz</p>
+<p class="text-xs text-muted">Costco: Kirkland 24-Count (2 Dozen) Clamshell • Sam's Club: Member's Mark 24-Count (2 Dozen)</p>
+</li>
+</ul>
+</div>
+</section>
+<div class="no-print flex items-center justify-between gap-3 wide:hidden">
+<span class="text-sm text-muted">USDA movers and data status</span>
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent">Details</button>
+</div>
+</div>
+<section aria-label="Alert detail" class="hidden min-w-0 space-y-3 wide:sticky wide:top-20 wide:block">
+<p class="rounded-card bg-chip p-6 text-center text-sm text-muted">Nothing to show yet.</p>
+<div class="no-print flex items-center justify-between gap-3 ">
+<span class="text-sm text-muted">USDA movers and data status</span>
+<button type="button" class="inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-transparent text-accent">Details</button>
+</div>
+</section>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<div class="no-print fixed inset-x-0 bottom-0 z-40 medium:hidden">
+<nav aria-label="Primary" class="border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+<ul class="flex flex-row justify-around">
+<li class="flex-1">
+<a href="/shop" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" aria-current="page">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag size-5" aria-hidden="true">
+<path d="M16 10a4 4 0 0 1-8 0">
+</path>
+<path d="M3.103 6.034h17.794">
+</path>
+<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z">
+</path>
+</svg>
+</span>
+<span>Shop</span>
+</a>
+</li>
+<li class="flex-1">
+<a href="/pantry" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refrigerator size-5" aria-hidden="true">
+<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z">
+</path>
+<path d="M5 10h14">
+</path>
+<path d="M15 7v6">
+</path>
+</svg>
+</span>
+<span>Pantry</span>
+<span class="text-xs font-normal">(0)</span>
+</a>
+</li>
+<li class="flex-1">
+<a href="/plan" class="flex min-h-touch w-full items-center justify-center gap-1 rounded-control px-3 text-sm font-semibold flex-col py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+<span aria-hidden="true" class="inline-flex">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chef-hat size-5" aria-hidden="true">
+<path d="M10 11v5">
+</path>
+<path d="M14 11v5">
+</path>
+<path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z">
+</path>
+<path d="M6 16h12">
+</path>
+</svg>
+</span>
+<span>Plan</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>

@@ -1,3 +1,5 @@
+> v2.0 makes the Pantry its own tab at `/pantry`, with All, Have and Out filters and a page per ingredient where details are edited and entries deleted. Inventory rules, sync and ownership are unchanged. See [release notes](../releases/v2.0.0.md).
+
 > v1.7 adds experimental speech entry for signed-in accounts: record, review/correct every proposal, then explicitly confirm through existing pantry saves. Recording/transcription never adds inventory. Real desktop/mobile microphone behavior is unverified; the owner accepted this documented limitation with follow-up [#760](https://github.com/kchavez05/produce-price-tracker/issues/760). Manual entry remains available. See [release notes](../releases/v1.7.0.md).
 
 > v1.6.3 includes signed-in profile repair and Stage 2 retirement. See [release notes](../releases/v1.6.3.md) for API upgrade behavior, verification gates and retained storage. Deployment and acceptance receipts are tracked in [#722](https://github.com/kchavez05/produce-price-tracker/issues/722).
@@ -12,7 +14,7 @@ Virtual Pantry is the only inventory path after #700's Stage 2 retirement. Insta
 
 `/api/freezer` returns `410 Gone` for all four methods for at least one release. `/api/sync` rejects the presence of `freezerItems` or `preferences.onHandIngredientIds` with `426 pantry_upgrade_required`, including unmigrated accounts; an error never acknowledges those edits. Reload and open Pantry to review older pending edits. Normal preference edits continue syncing, and newer acknowledged preferences supersede their older values. Original inventory records, recovery copies, migration archives and export/delete support remain. Storage removal requires a later, separate approval.
 
-Open **Virtual Pantry** to search the catalog, add a name as Yes, or add a private custom ingredient. Optional shortcuts never preselect inventory. Use the availability control to mark No while retaining details; delete is a separate action. Quantity, unit, storage location, and use-by date are optional context. Zero quantity and past dates do not change availability.
+Open the **Pantry** tab to search the catalog, add a name as Yes, or add a private custom ingredient. Optional shortcuts never preselect inventory. Use the availability control to mark No while retaining details; open an ingredient to edit its details or delete it. Quantity, unit, storage location, and use-by date are optional context. Zero quantity and past dates do not change availability.
 
 Recipes show **Already have**, **Make sure you have**, **Need to buy**, and distinct required coverage; optional ingredients count separately. Quantity never produces a partial shopping shortfall. Custom names need an explicit catalog link before affecting recipes. Rice varieties, canned/dried beans, and flour types retain distinct identities.
 

@@ -15,7 +15,7 @@ vi.mock('@/hooks/useUserSync', () => ({ useUserSync: () => ({ authenticated: tru
   storageMode: 'SUPABASE_RLS', supabaseConfigured: true, syncStatus: 'IDLE', authLoading: false, hasGuestDataToMerge: false,
   guestFreezerCount: 0, signInWithProvider: vi.fn(), signOut: vi.fn(), dismissGuestMergePrompt: vi.fn(), pushCloudSync: vi.fn(),
   exportAccountDataJson: vi.fn(), deleteAccountAndData: vi.fn() }) }));
-import MealPrepDashboard from '@/components/MealPrepDashboard';
+import AppUnderTest from 'tests/helpers/app-under-test';
 
 const generated = createMockDish({ id: 'generated-plan', title: 'Generated plan before pantry edit' });
 const data: DashboardPayload = {
@@ -31,11 +31,11 @@ let container: HTMLDivElement;
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 async function run(action: () => void) { await act(async () => { action(); await settle(); }); }
 function button(text: string) {
-  const found = [...container.querySelectorAll('button')].find((element) => element.textContent?.includes(text));
+  const found = [...container.querySelectorAll<HTMLElement>('button, a[href]')].find((element) => element.textContent?.includes(text));
   if (!found) throw new Error(`Missing button: ${text}`);
   return found;
 }
-async function render() { await run(() => root.render(createElement(MealPrepDashboard, { initialData: data, initialAccountId: 'test' }))); }
+async function render() { await run(() => root.render(createElement(AppUnderTest, { initialData: data, initialAccountId: 'test' }))); }
 beforeEach(() => {
   pantry.entries = []; localStorage.clear();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -46,8 +46,8 @@ afterEach(async () => { await run(() => root.unmount()); container.remove(); vi.
 describe('pantry availability and the active meal plan', () => {
   it('stops displaying a generated/fallback plan after availability changes without making a new AI request', async () => {
     await render();
-    await run(() => button('2. 3-Dish Meal Prep').click());
-    await run(() => button('Remix 3-dish plan with AI').click());
+    await run(() => button('Plan').click());
+    await run(() => button('Suggest Dishes').click());
     expect(container.textContent).toContain(generated.title);
     pantry.entries = [{ id: 'oil', ingredientId: 'olive-oil', displayName: 'Olive oil', available: true, revision: 1, updatedAtIso: '' }];
     await render();
@@ -57,8 +57,8 @@ describe('pantry availability and the active meal plan', () => {
   it('retains the active plan when only quantity or date changes', async () => {
     pantry.entries = [{ id: 'oil', ingredientId: 'olive-oil', displayName: 'Olive oil', available: true, revision: 1, updatedAtIso: '', quantity: 1 }];
     await render();
-    await run(() => button('2. 3-Dish Meal Prep').click());
-    await run(() => button('Remix 3-dish plan with AI').click());
+    await run(() => button('Plan').click());
+    await run(() => button('Suggest Dishes').click());
     pantry.entries = [{ ...pantry.entries[0], quantity: 0, useByDate: '2000-01-01', revision: 2 }];
     await render();
     expect(container.textContent).toContain(generated.title);

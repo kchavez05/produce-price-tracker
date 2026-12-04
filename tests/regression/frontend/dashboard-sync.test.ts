@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { webcrypto } from 'node:crypto';
-import MealPrepDashboard from '@/components/MealPrepDashboard';
+import AppUnderTest from 'tests/helpers/app-under-test';
 import { DashboardPayload, UserSyncPayload } from '@/types/domain';
 import { PantryEntry, PantryMutation } from '@/types/pantry';
 import { PantryMigrationSnapshot } from '@/lib/pantry/migration';
@@ -46,7 +46,9 @@ let failSync: boolean;
 let mutationRequests: string[];
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 function button(text: string) {
-  const found = [...container.querySelectorAll('button')].find((element) => element.textContent?.includes(text));
+  // A button in an open sheet (the Plan's Preferences, outside the container) counts too.
+  const found = [...document.querySelectorAll<HTMLElement>('[role="dialog"] button')].find((element) => element.textContent?.includes(text))
+    ?? [...container.querySelectorAll<HTMLElement>('button, a[href]')].find((element) => element.textContent?.includes(text));
   if (!found) throw new Error(`Missing button: ${text}`);
   return found;
 }
@@ -59,13 +61,13 @@ async function waitUntil(check: () => boolean) {
 }
 async function click(element: HTMLElement) { await act(async () => { element.click(); await settle(); }); }
 async function openPantry() {
-  await click(button('Virtual Pantry'));
+  await click(button('Pantry'));
   await waitUntil(() => Boolean(container.querySelector('#virtual-pantry-title')));
-  await waitUntil(() => container.querySelector('section[aria-labelledby="virtual-pantry-title"] [role="status"]')?.textContent?.includes('Saved') === true);
+  await waitUntil(() => [...container.querySelectorAll('section[aria-labelledby="virtual-pantry-title"] [role="status"]')].some((element) => element.textContent?.includes('Saved')));
 }
 async function mount() {
   root = createRoot(container);
-  await act(async () => { root.render(createElement(MealPrepDashboard, { initialData, initialAccountId: 'alice' })); await settle(); });
+  await act(async () => { root.render(createElement(AppUnderTest, { initialData, initialAccountId: 'alice' })); await settle(); });
 }
 beforeEach(async () => {
   localStorage.clear(); sessionStorage.clear(); server = structuredClone(initialSync);
@@ -117,36 +119,47 @@ async function prepareGuest() {
 
 describe('signed-in dashboard sync through Pantry', () => {
   it('recomputes meal costs after an offline pantry deletion and retains the edit until reconnect', async () => {
-    const cost = () => Number(button('2. 3-Dish Meal Prep').textContent?.match(/\$(\d+(?:\.\d+)?)\/srv/)?.[1]);
+    // The cost per serving is shown on the Plan page (the tab no longer carries it, M4-1a), so read it there.
+    const cost = () => {
+      const label = [...container.querySelectorAll('div')].find((element) => element.textContent === 'Additional / Serving');
+      return Number(label?.nextElementSibling?.textContent?.replace('$', ''));
+    };
+    await click(button('Plan'));
     const before = cost();
     expect(Number.isFinite(before)).toBe(true);
     await openPantry();
     failSync = true;
-    await click(button('Delete Chicken thighs'));
+    // Removing an ingredient is on its detail (M4-4b): open it from the list, then Remove from Pantry.
+    await click(button('Chicken thighs'));
+    await click(button('Remove from Pantry'));
     expect(liveEntries()).toHaveLength(1);
     expect(localStorage.getItem(pantryQueueKey('account:alice'))).not.toBeNull();
+    await click(button('Plan'));
     expect(cost()).toBeGreaterThan(before);
     const after = cost();
     failSync = false;
     await reconnect();
     expect(liveEntries()).toEqual([]);
     expect(localStorage.getItem(pantryQueueKey('account:alice'))).toBeNull();
-    expect(container.textContent).toContain('Saved');
     expect(cost()).toBe(after);
-    await click(button('2. 3-Dish Meal Prep'));
+    await openPantry();
+    expect(container.textContent).toContain('Saved');
+    await click(button('Plan'));
+    await click(button('Edit preferences'));
     await click(button('All Macros'));
     expect(dashboardRequests.at(-1)?.searchParams.get('onHand')).toBe('');
   });
   it('preserves pins and servings selected before and during a preference acknowledgment', async () => {
     await click(button('Pin to Prep'));
-    await click(button('2. 3-Dish Meal Prep'));
+    await click(button('Plan'));
     holdSync = true;
+    await click(button('Edit preferences'));
     await click(button('High-Protein'));
     expect(acknowledge).toBeTypeOf('function');
-    await click(button('8 Srv / Dish'));
+    await click(container.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Servings per dish"] input[value="8"]')!);
     await act(async () => { acknowledge!(); await settle(); });
     expect(localStorage.getItem(syncQueueKey('alice'))).toBeNull();
-    expect(button('8 Srv / Dish').className).toContain('bg-emerald-400');
+    expect(container.querySelector<HTMLInputElement>('[role="radiogroup"][aria-label="Servings per dish"] input[value="8"]')!.checked).toBe(true);
     await click(button('All Macros'));
     expect(dashboardRequests.at(-1)?.searchParams.get('servings')).toBe('8');
     expect(dashboardRequests.at(-1)?.searchParams.get('pinned')).toBe(stock.ingredientId);
@@ -158,8 +171,8 @@ describe('signed-in dashboard sync through Pantry', () => {
     await click(button('Confirm import'));
     await waitUntil(() => localStorage.getItem(pantryQueueKey('account:alice')) !== null);
     expect(localStorage.getItem(pantryQueueKey('account:alice'))).not.toBeNull();
-    await click(button('Close'));
-    await click(button('Not marked available'));
+    await click(button('Shop'));
+    await click(button('Have it'));
     failSync = false;
     await reconnect();
     expect(liveEntries().map((entry) => entry.ingredientId).sort()).toEqual(['chicken-thighs-boneless', 'salt']);

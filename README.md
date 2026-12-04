@@ -1,6 +1,10 @@
-# PantryBot — Smart Grocery Deal Tracker, Virtual Pantry & Meal-Prep Optimizer (`v1.7.0`)
+# PantryBot — Smart Grocery Deal Tracker, Virtual Pantry & Meal-Prep Optimizer (`v2.0.0`)
 
 A mobile-friendly Next.js Progressive Web App (**PantryBot**, live at [pantrybot.dev](https://pantrybot.dev)) designed for nationwide grocery circular comparison, **Virtual Pantry** availability and meal planning, wholesale club benchmarking, **3-Dish Weekend Meal-Prep Planning**, and privacy-first **Cloud Sync** across devices.
+
+## v2.0.0 — Mobile-first redesign
+
+Shop, Pantry and Plan are separate screens on a new design system with light and dark themes, an Account and Settings page and a skippable first-run setup, built for iPhone and iPad first. Pricing, scoring, sync, account ownership and zero-key operation are unchanged, and there are no API route changes or database migrations. The release is being prepared under [#682](https://github.com/kchavez05/produce-price-tracker/issues/682): the real-device pass, production acceptance and publication are still pending. See the [release notes](docs/releases/v2.0.0.md) and [rollout plan](docs/releases/v2.0.0-rollout.md).
 
 ## v1.7.0 — Sign-in AI and experimental speech entry
 
@@ -30,7 +34,9 @@ A reproducible [USDA candidate catalog importer](docs/usda-pantry-catalog.md) pr
 
 Released November 8, 2026, v1.6.1 expands the pantry catalog before speech entry. The approved batches compile to 222 identities in catalog `2026-11-07.4`, with 175 source-linked identities, 85 independent market counterpart associations and 63 scoped recipe uses. The [produce](docs/research/v1.6.1-market-produce-review.md), [protein](docs/research/v1.6.1-market-protein-review.md) and [dairy](docs/research/v1.6.1-market-dairy-review.md) batches close the 18 reviewed coverage gaps. All 35 market groups have counterpart paths; the [market completion plan](docs/specs/v1.6.1-market-coverage.md) records the four implemented offer-qualification rules and five explicitly approved release scope boundaries. The [final local audit](docs/research/v1.6.1-release-audit.md) passes. All eight hosted migrations are installed and all 222 accepted IDs are verified. Production authenticated API and guest-browser verification pass, with disposable test data cleaned up. See the [v1.6.1 release notes](docs/releases/v1.6.1.md).
 
-## Existing Features (released `v1.6.1` baseline)
+## Features
+
+* **Three Screens, One App:** **Shop** (ranked deals, shopping trip and price radar), **Pantry** and **Plan** (the 3-dish meal prep), with Account and Settings behind the avatar, light and dark themes, and layouts for iPhone and iPad.
 
 * **Public Data Explorer & Score Transparency:** Explore stored USDA and store price history, inspect score arithmetic and ingredient groupings, and download raw source JSON or filtered CSV. Available through **Explore the data** in the footer; see the [explorer guide](docs/data-explorer.md).
 
@@ -58,6 +64,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Testing
+
+`npm run test:unit`, `npm run test:smoke` and `npm run test:regression` run the three Vitest tiers. Playwright browser tests (`npm run test:e2e:smoke`, `npm run test:e2e:regression`, and the layout and accessibility audit `npm run test:e2e:audit`) run keyless against a production build; install browsers once with `npx playwright install webkit chromium`. Visual snapshot baselines are generated only by CI, never locally. See the [Testing guide](docs/wiki/Testing.md).
+
 ## Optional API Keys (`.env.local`)
 
 The app works **100% out-of-the-box with zero API keys** using the Flipp circular feed, regional store datasets, USDA baselines, Wholesale Club benchmarks, the deterministic 3-Dish Slot Matcher, and local multi-tenant SQLite storage.
@@ -70,13 +80,14 @@ See [API keys and local setup](docs/wiki/API-Keys-and-Local-Setup.md) for each v
 
 Historical publications, backfilled milestones and release-process findings are indexed in the [November 11 retrospective audit](docs/releases/retrospective-audit-2026-11-11.md).
 
-Track active work on the [release board](https://github.com/users/kchavez05/projects/1/views/2) and [v1.7.0 release issue #748](https://github.com/kchavez05/produce-price-tracker/issues/748). See the [issue and release tracking workflow](docs/issue-release-tracking.md) for status, acceptance and release rules.
+Track active work on the [release board](https://github.com/users/kchavez05/projects/1/views/2) and [v2.0.0 release issue #682](https://github.com/kchavez05/produce-price-tracker/issues/682). See the [issue and release tracking workflow](docs/issue-release-tracking.md) for status, acceptance and release rules.
 
 v1.6.2/MVP retains static/unpriced pantry-staple estimates. New live store API pricing is deferred to [multi-store scope #689](https://github.com/kchavez05/produce-price-tracker/issues/689), covering multiple independent retail APIs. See the [approved scope amendment](docs/research/v1.6.2-static-pricing-scope-amendment.md). Existing market-discovery integrations are preserved; barcode device/account and production acceptance remain required.
 
-* **[Project Roadmap (`ROADMAP.md`)](./ROADMAP.md)** — Historical release milestones, active v1.7.0 scope and long-term mobile plans.
+* **[Project Roadmap (`ROADMAP.md`)](./ROADMAP.md)** — Historical release milestones, active v2.0.0 scope, next horizon and long-term mobile plans.
 * **[Changelog (`CHANGELOG.md`)](./CHANGELOG.md)** — Version history following Keep a Changelog.
 * **[Release Notes (`docs/releases/`)](./docs/releases/)**
+  * [v2.0.0 — Mobile-First Redesign](./docs/releases/v2.0.0.md) ([rollout plan](./docs/releases/v2.0.0-rollout.md))
   * [v1.7.0 — Sign-in AI & Experimental Speech Entry](./docs/releases/v1.7.0.md)
   * [v1.6.3 — Pantry Access Repair & Freezer Retirement](./docs/releases/v1.6.3.md)
   * [v1.6.2 — Barcode Entry & Static Staple Estimates](./docs/releases/v1.6.2.md)
@@ -93,9 +104,13 @@ v1.6.2/MVP retains static/unpriced pantry-staple estimates. New live store API p
   * [v1.1.0 — Multi-Vendor Expansion & Universal Basket Optimizer](./docs/releases/v1.1.0.md)
   * [v1.0.0 — Production Launch (`pantrybot.dev`)](./docs/releases/v1.0.0.md)
 * **[Wiki Home (`docs/wiki/Home.md`)](./docs/wiki/Home.md)**
+  * [App Structure and Module Map](./docs/wiki/App-Structure.md)
+  * [Design System](./docs/wiki/Design-System.md)
+  * [Virtual Pantry](./docs/wiki/Virtual-Pantry.md)
   * [Architecture & Data Pipeline](./docs/wiki/Architecture-and-Data-Pipeline.md)
   * [Scoring, Pantry Availability & 3-Dish Meal Prep Engine](./docs/wiki/Scoring-and-Meal-Prep-Engine.md)
   * [API Keys & Developer Setup Guide](./docs/wiki/API-Keys-and-Local-Setup.md)
+  * [Testing (tiers, browser tests, visual snapshots)](./docs/wiki/Testing.md)
   * [OpenAPI 3.1 & Swagger UI Console](./docs/wiki/OpenAPI-and-Swagger-Documentation.md) (Interactive console live at [`/docs`](https://pantrybot.dev/docs))
   * [North Star: Native iOS/Android & Feature Expansion Blueprint](./docs/wiki/Long-Term-Mobile-and-Expansion-Roadmap.md)
 

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { webcrypto } from 'node:crypto';
-import VirtualPantry from '@/components/VirtualPantry';
+import VirtualPantry from '@/modules/pantry/VirtualPantry';
 import { usePantry } from '@/hooks/usePantry';
 import { guestPantryKey } from '@/lib/pantry/client-cache';
 import { pantryQueueKey } from '@/lib/pantry/queue';
@@ -36,7 +36,7 @@ function Harness({ accountId }: { accountId: string | null }) {
   pantry = usePantry(true, accountId);
   return createElement(VirtualPantry, { ...pantry, barcodeEnabled: true, cameraEnabled: true,
     onSave: pantry.save, onDelete: pantry.remove, onRetry: pantry.retry, onResolve: pantry.resolve,
-    onImportGuest: pantry.importGuest, onReviewLegacy: pantry.reviewLegacy, onImportLegacy: pantry.importLegacy, onClose: () => {} });
+    onImportGuest: pantry.importGuest, onReviewLegacy: pantry.reviewLegacy, onImportLegacy: pantry.importLegacy });
 }
 async function run(action: () => unknown) {
   await act(async () => { await action(); });

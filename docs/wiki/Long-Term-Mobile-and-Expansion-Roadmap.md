@@ -6,7 +6,7 @@ This document serves as the long-term product and technical blueprint for evolvi
 
 ## 1. High-Level Multi-Horizon Roadmap (`v0.1` -> `v3.0`)
 
-> **Versioning note:** Web **v2.0** is the mobile-first UI redesign (Shop, Pantry and Plan modules on a shared design system; see the [v2.0 draft spec](../specs/v2.0-ui-redesign.md)). It is the first step toward native, so the native alpha/beta now runs as **v2.x** (iOS and iPadOS first), followed by public launch. Android follows after the iOS/iPadOS beta. Earlier drafts of this page used `v1.5`–`v2.0` for native.
+> **Versioning note:** Web **v2.0** is the mobile-first UI redesign (Shop, Pantry and Plan modules on a shared design system; see the [v2.0 spec](../specs/v2.0-ui-redesign.md)). It is the first step toward native, so the native alpha/beta now runs as **v2.x** (iOS and iPadOS first), followed by public launch. Android follows after the iOS/iPadOS beta. Earlier drafts of this page used `v1.5`–`v2.0` for native.
 
 ```mermaid
 flowchart TD

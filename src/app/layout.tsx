@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
-import AppFooter from '@/components/AppFooter';
+import { themeColorTags, themeInitScript } from '@/design/theme';
+import ThemeWatcher from '@/design/ThemeWatcher';
 import './globals.css';
 
 export const viewport: Viewport = {
-  themeColor: '#059669',
+  // v2.0 M4-9: the header surface color per system scheme (was emerald); ThemeWatcher follows the in-app Appearance.
+  themeColor: themeColorTags,
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  // v2.0 M4-1b: let the page extend under the iPhone status bar and home indicator; the app shell pads for the insets with
+  // env(safe-area-inset-*) (the standalone app already draws under the status bar, statusBarStyle black-translucent).
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {
@@ -31,10 +36,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 selection:bg-emerald-600 selection:text-white">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="flex min-h-screen flex-col selection:bg-accent selection:text-on-accent">
+        {/* The site footer moved off the app screens (M4-1b); the static pages render it themselves. */}
         <div className="flex-1">{children}</div>
-        <AppFooter />
+        <ThemeWatcher />
         <Analytics />
       </body>
     </html>
