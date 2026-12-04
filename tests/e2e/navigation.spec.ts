@@ -1,3 +1,4 @@
+import type { Route } from '@playwright/test';
 import { DashboardPage } from './pages/DashboardPage';
 import { expect, test } from './support/fixtures';
 import { holdRequests } from './support/stubs';
@@ -13,11 +14,24 @@ declare global {
 test.describe('navigation: modules are pages', () => {
   test('8. links move between /shop, /plan and /pantry without a reload, and Back, Forward and reload keep up', async ({ page, problems }) => {
     void problems;
+    const warmed = ['/pantry', '/plan', '/settings']; // Shop, where the app opens here, is already cached.
+    const prefetched = new Set<string>();
+    page.on('requestfinished', (request) => {
+      if (request.headers().rsc) prefetched.add(new URL(request.url()).pathname);
+    });
     const home = new DashboardPage(page);
     await home.goto();
     expect(home.pathname).toBe('/shop'); // "/" opens Shop on a first visit
     // A reload would clear this marker: the links must navigate in place.
     await page.evaluate(() => { window.__navigationMarker = 1; });
+    // The pages are fetched ahead (#896). From here until the end of the journey no page request is ever answered, so a
+    // switch that needed the server would never arrive. (Part of this journey: another page load would not fit the
+    // suite's shared /api/sync rate limit.)
+    await expect.poll(() => warmed.filter((path) => !prefetched.has(path))).toEqual([]);
+    const holdPageRequests = async (route: Route) => {
+      if (!route.request().headers().rsc) await route.fallback();
+    };
+    await page.route('**/*', holdPageRequests);
 
     await home.tab('Plan').click();
     await expect(home.planHeading).toBeVisible();
@@ -38,6 +52,7 @@ test.describe('navigation: modules are pages', () => {
     await expect(home.planHeading).toBeVisible();
     expect(home.pathname).toBe('/plan');
     expect(await page.evaluate(() => window.__navigationMarker)).toBe(1);
+    await page.unroute('**/*', holdPageRequests); // only this one: the analytics stub must outlive the reload
 
     // A reload stays on the module (the URL says where you are).
     const hydrated = page.waitForResponse((response) => response.url().includes('/api/sync'));
